@@ -19,7 +19,7 @@ export const UNIVERSIDAD = {
 export const CENTRO_CAMPUS = { lat: -16.4052, lng: -71.5243 };
 export const ZOOM_INICIAL = 17;
 
-/** Punto de partida para "Cómo llegar" mientras no usamos el GPS (Fase 2). */
+/** Punto de partida de "Cómo llegar" si no se conoce la ubicación del usuario, y paso obligado si está fuera del campus. */
 export const PUERTA_PRINCIPAL = {
   nombre: 'Puerta principal (Av. Independencia)',
   lat: -16.4061,
@@ -97,46 +97,36 @@ export const LUGARES: Lugar[] = [
     horario: 'Lun–Vie 8:00–20:00', lat: -16.40425, lng: -71.52342,
   },
 
-  // ── Bibliotecas (también son espacios con semáforo) ──────────
+  // ── Biblioteca (también es un espacio con semáforo) ─────────
   {
-    id: 'bib-ingenierias', nombre: 'Biblioteca del Área de Ingenierías', categoria: 'biblioteca', edificio: 'Edificio de Biblioteca', piso: 1,
-    horario: 'Lun–Vie 7:30–20:30 · Sáb 8:00–13:00', lat: -16.40532, lng: -71.52478,
-    descripcion: 'Préstamo de libros, sala de lectura silenciosa y wifi.', alias: ['biblioteca central', 'biblio'],
-  },
-  {
-    id: 'bib-fips', nombre: 'Hemeroteca FIPS', categoria: 'biblioteca', edificio: 'Pabellón FIPS', piso: 2,
-    horario: 'Lun–Vie 8:00–18:00', lat: -16.40478, lng: -71.52412, alias: ['hemeroteca', 'revistas'],
+    id: 'bib-fips', nombre: 'Biblioteca FIPS', categoria: 'biblioteca', edificio: 'Pabellón FIPS', piso: 2,
+    horario: 'Lun–Vie 7:30–20:30 · Sáb 8:00–13:00', lat: -16.40478, lng: -71.52412,
+    descripcion: 'Préstamo de libros, sala de lectura y wifi.', alias: ['biblioteca', 'biblio', 'libros'],
   },
 
-  // ── Espacios de estudio ─────────────────────────────────────
-  {
-    id: 'est-sala-sistemas', nombre: 'Sala de estudio de Sistemas', categoria: 'espacio_estudio', edificio: 'Pabellón FIPS', piso: 3,
-    horario: 'Lun–Vie 7:00–21:00', lat: -16.40445, lng: -71.52412, descripcion: 'Mesas grupales y enchufes.',
-  },
+  // ── Áreas comunes ───────────────────────────────────────────
   {
     id: 'est-rotonda', nombre: 'Rotonda y áreas verdes', categoria: 'espacio_estudio',
-    horario: 'Todo el día', lat: -16.40515, lng: -71.52342, descripcion: 'Bancas al aire libre. Ideal para estudiar en grupo.',
-    alias: ['jardin', 'bancas', 'rotonda'],
-  },
-  {
-    id: 'est-sala-civil', nombre: 'Sala de estudio de Civil', categoria: 'espacio_estudio', edificio: 'Pabellón de Civil', piso: 2,
-    horario: 'Lun–Vie 8:00–20:00', lat: -16.40568, lng: -71.52305,
+    horario: 'Todo el día', lat: -16.40515, lng: -71.52342, descripcion: 'Bancas al aire libre.',
+    alias: ['jardin', 'bancas', 'rotonda', 'area comun'],
   },
 
-  // ── Estacionamientos ────────────────────────────────────────
+  // ── Estacionamientos (cada uno junto a su puerta de entrada) ──
   {
-    id: 'est-a', nombre: 'Estacionamiento A', categoria: 'estacionamiento', edificio: 'Puerta Av. Independencia',
-    horario: 'Lun–Sáb 6:30–22:00', lat: -16.40625, lng: -71.52545, descripcion: '80 espacios para autos.',
-    alias: ['parqueo a', 'cochera'],
+    id: 'est-independencia', nombre: 'Estacionamiento Independencia', categoria: 'estacionamiento', edificio: 'Puerta Av. Independencia',
+    horario: 'Lun–Sáb 6:30–22:00', lat: -16.40625, lng: -71.52545, capacidad: 80,
+    alias: ['parqueo', 'cochera', 'independencia'],
   },
   {
-    id: 'est-b', nombre: 'Estacionamiento B', categoria: 'estacionamiento', edificio: 'Puerta calle Paucarpata',
-    horario: 'Lun–Vie 6:30–21:00', lat: -16.40395, lng: -71.52215, descripcion: '45 espacios para autos.',
-    alias: ['parqueo b', 'paucarpata'],
+    id: 'est-paucarpata', nombre: 'Estacionamiento Paucarpata', categoria: 'estacionamiento', edificio: 'Puerta calle Paucarpata',
+    horario: 'Lun–Vie 6:30–21:00', lat: -16.40395, lng: -71.52215, capacidad: 45,
+    alias: ['parqueo', 'cochera', 'paucarpata'],
   },
   {
-    id: 'est-motos', nombre: 'Estacionamiento de motos y bicicletas', categoria: 'estacionamiento',
-    horario: 'Lun–Sáb 6:30–22:00', lat: -16.40598, lng: -71.52502, alias: ['bicicletas', 'bici', 'motos'],
+    // TODO: confirmar la ubicación exacta de la puerta de Av. Venezuela.
+    id: 'est-venezuela', nombre: 'Estacionamiento Venezuela', categoria: 'estacionamiento', edificio: 'Puerta Av. Venezuela',
+    horario: 'Lun–Vie 6:30–21:00', lat: -16.40644, lng: -71.52373, capacidad: 60,
+    alias: ['parqueo', 'cochera', 'venezuela'],
   },
 
   // ── Oficinas ────────────────────────────────────────────────

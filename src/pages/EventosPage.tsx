@@ -1,5 +1,6 @@
-import { CalendarX2, Star } from 'lucide-react';
+import { CalendarX2, Plus, Star } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Pantalla } from '../app/AppLayout';
 import { Chip, ChipRow } from '../components/Chip';
 import { EmptyState } from '../components/EmptyState';
@@ -58,6 +59,14 @@ export function EventosPage() {
 
   return (
     <Pantalla titulo="Eventos" subtitulo="Talleres, conferencias y actividades del campus, en un solo lugar.">
+      {yo?.rol === 'admin' && (
+        <Link
+          to="/eventos/nuevo"
+          className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-primary-600 font-semibold text-white hover:bg-primary-700"
+        >
+          <Plus className="h-5 w-5" aria-hidden /> Publicar evento
+        </Link>
+      )}
       <ChipRow etiqueta="Filtrar por fecha">
         {CUANDO.map((c) => (
           <Chip

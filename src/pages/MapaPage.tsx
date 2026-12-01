@@ -1,20 +1,25 @@
-import { Clock, MapPin, SearchX, Trash2 } from 'lucide-react';
+import { Clock, Loader2, LocateFixed, MapPin, SearchX, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Chip, ChipRow } from '../components/Chip';
 import { SearchBar } from '../components/SearchBar';
+import { toast } from '../components/Toast';
 import { CampusMap } from '../features/map/CampusMap';
 import { CATEGORIAS, ORDEN_CATEGORIAS } from '../features/map/categorias';
 import { PlaceSheet } from '../features/map/PlaceSheet';
+import { calcularRuta } from '../features/map/ruta';
 import { useAhora, useLive } from '../hooks/useLive';
+import { t } from '../i18n';
+import { contadorService } from '../services/contadorService';
 import { eventsService } from '../services/eventsService';
 import { placesService } from '../services/placesService';
 import { spacesService } from '../services/spacesService';
+import { ubicacionService } from '../services/ubicacionService';
 import type { Categoria, Lugar } from '../types';
 
 // Módulo 1 · Mapa interactivo del campus.
 // Parámetros de la URL (para enlazar desde otras pantallas):
-//   /mapa?lugar=bib-ingenierias  → abre la ficha de ese lugar
+//   /mapa?lugar=bib-fips         → abre la ficha de ese lugar
 //   /mapa?q=aula 301             → abre el buscador con ese texto
 
 export function MapaPage() {
@@ -23,7 +28,10 @@ export function MapaPage() {
   const espacios = useLive(spacesService.subscribe) ?? [];
   const eventos = useLive(eventsService.subscribe) ?? [];
   const recientes = useLive(placesService.subscribeRecientes) ?? [];
+  const lecturas = useLive(contadorService.subscribe) ?? [];
+  const ubicacion = useLive(ubicacionService.subscribe) ?? { estado: 'apagada' };
   const ahora = useAhora();
+  const [centrarUbicacion, setCentrarUbicacion] = useState(0);
 
   const [categoria, setCategoria] = useState<Categoria | 'todas'>('todas');
   const [consulta, setConsulta] = useState(params.get('q') ?? '');
@@ -40,6 +48,29 @@ export function MapaPage() {
   }, []); // solo al entrar
 
   useEffect(() => setMostrarRuta(false), [seleccionadoId]);
+
+  // Heurística 9: si no se pudo obtener la ubicación, decir por qué y cómo arreglarlo.
+  useEffect(() => {
+    if (ubicacion.estado !== 'error') return;
+    toast({
+      tipo: 'error',
+      mensaje:
+        ubicacion.motivo === 'denegada'
+          ? t('No diste permiso para ver tu ubicación. Actívalo en el candado de la barra de direcciones y vuelve a intentarlo.')
+          : t('No pudimos obtener tu ubicación. Revisa que el GPS esté encendido y vuelve a intentarlo.'),
+    });
+  }, [ubicacion]);
+
+  // Al salir del mapa se deja de usar el GPS (ahorra batería).
+  useEffect(() => () => ubicacionService.desactivar(), []);
+
+  /** Botón "Mi ubicación": la primera vez pide permiso; después, centra el mapa en ti. */
+  function irAMiUbicacion() {
+    if (ubicacion.estado === 'apagada' || ubicacion.estado === 'error') ubicacionService.activar();
+    setCentrarUbicacion((n) => n + 1);
+  }
+
+  const ruta = seleccionado && mostrarRuta ? calcularRuta(seleccionado, ubicacion) : null;
 
   const resultados = useMemo(() => placesService.search(consulta), [consulta]);
   const visibles = categoria === 'todas' ? lugares : lugares.filter((l) => l.categoria === categoria);
@@ -68,17 +99,34 @@ export function MapaPage() {
           espacios={espacios}
           ahora={ahora}
           seleccionadoId={seleccionadoId}
-          mostrarRuta={mostrarRuta}
+          ruta={ruta}
+          ubicacion={ubicacion}
+          centrarUbicacion={centrarUbicacion}
           onSeleccionar={seleccionar}
         />
       </div>
+
+      {/* Mi ubicación (se oculta mientras la ficha está abierta para no taparla) */}
+      {!seleccionado && (
+        <button
+          type="button"
+          onClick={irAMiUbicacion}
+          aria-label={t('Mostrar mi ubicación')}
+          aria-pressed={ubicacion.estado === 'activa'}
+          className={`absolute bottom-4 right-4 z-[1000] flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-lg hover:bg-slate-50 ${
+            ubicacion.estado === 'activa' ? 'text-blue-600' : 'text-slate-700'
+          }`}
+        >
+          {ubicacion.estado === 'buscando' ? <Loader2 className="h-6 w-6 animate-spin" aria-hidden /> : <LocateFixed className="h-6 w-6" aria-hidden />}
+        </button>
+      )}
 
       {/* Buscador y filtros flotando sobre el mapa */}
       <div className="absolute inset-x-0 top-0 z-[1000] space-y-2 bg-gradient-to-b from-white/90 via-white/70 to-transparent px-4 pb-4 pt-3">
         <SearchBar
           ref={inputRef}
-          etiqueta="Buscar un lugar del campus"
-          placeholder='Busca "aula 301", "biblioteca"…'
+          etiqueta={t('Buscar un lugar del campus')}
+          placeholder={t('Busca "aula 301", "biblioteca"…')}
           valor={consulta}
           onCambiar={(t) => {
             setConsulta(t);
@@ -100,13 +148,13 @@ export function MapaPage() {
               // Heurística 6: búsquedas recientes para no tener que volver a escribir.
               <>
                 <div className="flex items-center justify-between px-4 pt-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">Búsquedas recientes</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">{t('Búsquedas recientes')}</p>
                   <button
                     type="button"
                     onClick={() => placesService.borrarRecientes()}
                     className="flex min-h-[44px] items-center gap-1 rounded-lg px-2 text-sm text-slate-600 hover:bg-slate-100"
                   >
-                    <Trash2 className="h-4 w-4" aria-hidden /> Borrar
+                    <Trash2 className="h-4 w-4" aria-hidden /> {t('Borrar')}
                   </button>
                 </div>
                 <ListaLugares lugares={recientes} icono="reciente" onElegir={elegirResultado} />
@@ -118,8 +166,7 @@ export function MapaPage() {
               <div className="flex items-start gap-3 p-4 text-sm text-slate-700">
                 <SearchX className="h-5 w-5 shrink-0 text-slate-500" aria-hidden />
                 <p>
-                  No encontramos "<strong>{consulta}</strong>". Prueba con el número del aula, el nombre del pabellón o una palabra
-                  como "biblioteca" o "estacionamiento".
+                  {t('No encontramos "{consulta}". Prueba con el número del aula, el nombre del pabellón o una palabra como "biblioteca" o "estacionamiento".', { consulta })}
                 </p>
               </div>
             )}
@@ -128,19 +175,19 @@ export function MapaPage() {
               onClick={() => setBuscando(false)}
               className="min-h-[44px] w-full border-t border-slate-100 text-sm font-semibold text-slate-600 hover:bg-slate-50"
             >
-              Cerrar búsqueda
+              {t('Cerrar búsqueda')}
             </button>
           </div>
         ) : (
-          <ChipRow etiqueta="Filtrar lugares por categoría">
+          <ChipRow etiqueta={t('Filtrar lugares por categoría')}>
             <Chip activo={categoria === 'todas'} onClick={() => setCategoria('todas')}>
-              Todos
+              {t('Todos')}
             </Chip>
             {ORDEN_CATEGORIAS.map((c) => {
               const Icono = CATEGORIAS[c].icono;
               return (
                 <Chip key={c} activo={categoria === c} onClick={() => setCategoria(c)} icono={<Icono className="h-4 w-4" aria-hidden />}>
-                  {CATEGORIAS[c].plural}
+                  {t(CATEGORIAS[c].plural)}
                 </Chip>
               );
             })}
@@ -155,7 +202,8 @@ export function MapaPage() {
           espacio={espacios.find((e) => e.lugar.id === seleccionado.id)}
           eventos={eventos.filter((e) => e.lugarId === seleccionado.id)}
           ahora={ahora}
-          mostrarRuta={mostrarRuta}
+          lectura={lecturas.find((l) => l.lugar.id === seleccionado.id)}
+          ruta={ruta}
           onComoLlegar={() => setMostrarRuta(true)}
           onCerrar={() => seleccionar(null)}
         />
@@ -181,7 +229,7 @@ function ListaLugares({ lugares, icono, onElegir }: { lugares: Lugar[]; icono: '
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium text-slate-900">{lugar.nombre}</span>
                 <span className="block truncate text-sm text-slate-600">
-                  {[info.etiqueta, lugar.edificio, lugar.piso && `Piso ${lugar.piso}`].filter(Boolean).join(' · ')}
+                  {[t(info.etiqueta), lugar.edificio, lugar.piso && t('Piso {n}', { n: lugar.piso })].filter(Boolean).join(' · ')}
                 </span>
               </span>
               <MapPin className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />

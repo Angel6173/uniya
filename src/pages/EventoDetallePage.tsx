@@ -1,7 +1,10 @@
-import { ArrowLeft, CalendarDays, Clock, MapPin, Star, Users } from 'lucide-react';
+import { ArrowLeft, BellRing, CalendarDays, Clock, MapPin, Pencil, Star, Trash2, Users } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Pantalla } from '../app/AppLayout';
 import { EmptyState } from '../components/EmptyState';
+import { ConfirmDialog } from '../components/Modal';
+import { toast } from '../components/Toast';
 import { Button, Skeleton } from '../components/ui';
 import { alternarInteres, TIPOS_EVENTO } from '../features/events/tipos';
 import { useAhora, useLive } from '../hooks/useLive';
@@ -9,6 +12,7 @@ import { useUsuarioActual } from '../hooks/useUsuarioActual';
 import { etiquetaDia, hora } from '../lib/formato';
 import { eventsService } from '../services/eventsService';
 import { placesService } from '../services/placesService';
+import { MINUTOS_ANTES, remindersService } from '../services/remindersService';
 import type { Evento } from '../types';
 
 export function EventoDetallePage() {
@@ -17,6 +21,8 @@ export function EventoDetallePage() {
   const evento = useLive<Evento | null>((cb) => eventsService.subscribeOne(id, cb), [id]);
   const yo = useUsuarioActual();
   const ahora = useAhora();
+  const recordatoriosActivos = useLive(remindersService.subscribeActivos);
+  const [confirmarBorrado, setConfirmarBorrado] = useState(false);
 
   const volver = (
     <button
@@ -51,6 +57,19 @@ export function EventoDetallePage() {
   const lugar = placesService.getById(evento.lugarId);
   const meInteresa = !!yo && evento.interesados.includes(yo.id);
   const yaTermino = evento.fin <= ahora;
+  const esOrganizador = yo?.rol === 'admin';
+
+  async function eliminar() {
+    if (!evento) return;
+    setConfirmarBorrado(false);
+    try {
+      const borrado = await eventsService.eliminar(evento.id);
+      navigate('/eventos', { replace: true });
+      toast({ tipo: 'info', mensaje: 'Evento eliminado', onDeshacer: () => void eventsService.restaurar(borrado) });
+    } catch (e) {
+      toast({ tipo: 'error', mensaje: (e as Error).message });
+    }
+  }
 
   return (
     <Pantalla>
@@ -110,6 +129,48 @@ export function EventoDetallePage() {
       >
         {yaTermino ? 'Este evento ya terminó' : meInteresa ? 'Te interesa · tocar para quitar' : 'Me interesa'}
       </Button>
+      {meInteresa && !yaTermino && evento.inicio > ahora && (
+        <p className="-mt-2 flex items-center justify-center gap-1.5 text-center text-sm text-slate-600">
+          <BellRing className="h-4 w-4 shrink-0" aria-hidden />
+          {recordatoriosActivos ? (
+            `Te avisaremos ${MINUTOS_ANTES} min antes de que empiece.`
+          ) : (
+            <span>
+              Los recordatorios están apagados.{' '}
+              <Link to="/perfil" className="font-semibold text-primary-700 underline">
+                Activarlos
+              </Link>
+            </span>
+          )}
+        </p>
+      )}
+
+      {esOrganizador && (
+        <section className="space-y-2 rounded-2xl border border-dashed border-primary-300 bg-primary-50 p-3" aria-label="Opciones de organizador">
+          <p className="text-sm font-semibold text-primary-800">Opciones de organizador</p>
+          <div className="flex gap-2">
+            <Link
+              to={`/eventos/${evento.id}/editar`}
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 font-semibold text-slate-800 hover:bg-slate-50"
+            >
+              <Pencil className="h-4 w-4" aria-hidden /> Editar
+            </Link>
+            <Button variante="secundario" className="flex-1 text-red-700" icono={<Trash2 className="h-4 w-4" aria-hidden />} onClick={() => setConfirmarBorrado(true)}>
+              Eliminar
+            </Button>
+          </div>
+        </section>
+      )}
+
+      <ConfirmDialog
+        abierto={confirmarBorrado}
+        titulo="¿Eliminar este evento?"
+        mensaje={`"${evento.titulo}" desaparecerá de la agenda de todos${evento.interesados.length ? ` y ${evento.interesados.length} interesados dejarán de verlo` : ''}.`}
+        textoConfirmar="Sí, eliminar"
+        peligroso
+        onConfirmar={eliminar}
+        onCancelar={() => setConfirmarBorrado(false)}
+      />
     </Pantalla>
   );
 }

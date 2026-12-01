@@ -1,4 +1,4 @@
-import { ChevronRight, Map, MessageCirclePlus, ParkingSquare, Users } from 'lucide-react';
+import { Car, ChevronRight, Map, MessageCirclePlus, ParkingSquare, Users } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Pantalla } from '../app/AppLayout';
@@ -11,10 +11,12 @@ import { CATEGORIAS } from '../features/map/categorias';
 import { estadoVisible } from '../features/spaces/estado';
 import { useAhora, useLive } from '../hooks/useLive';
 import { nombreAutor, useUsuarioActual, useUsuarios } from '../hooks/useUsuarioActual';
+import { t } from '../i18n';
 import { haceCuanto, primerNombre } from '../lib/formato';
 import { communityService } from '../services/communityService';
 import { eventsService } from '../services/eventsService';
 import { spacesService } from '../services/spacesService';
+import { vehicularService } from '../services/vehicularService';
 
 // Pantalla de inicio (dashboard): un resumen de todo el campus.
 // Heurística 7 (flexibilidad): accesos rápidos y búsqueda global para el usuario frecuente.
@@ -33,6 +35,7 @@ export function InicioPage() {
   const espacios = useLive(spacesService.subscribe);
   const eventos = useLive(eventsService.subscribe);
   const preguntas = useLive(communityService.subscribePreguntas);
+  const pedidosAbiertos = useLive(vehicularService.subscribeAbiertos) ?? 0;
   const ahora = useAhora();
   const [busqueda, setBusqueda] = useState('');
 
@@ -52,43 +55,68 @@ export function InicioPage() {
   return (
     <Pantalla>
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">¡Hola, {yo ? primerNombre(yo.nombre) : ''}! 👋</h1>
-        <p className="text-slate-600">¿Qué necesitas hoy en el campus?</p>
+        <h1 className="text-2xl font-extrabold text-slate-900">{t('¡Hola, {nombre}!', { nombre: yo ? primerNombre(yo.nombre) : '' })} 👋</h1>
+        <p className="text-slate-600">{t('¿Qué necesitas hoy en el campus?')}</p>
       </div>
 
       <form onSubmit={buscar} role="search">
         <SearchBar
-          etiqueta="Buscar un lugar del campus"
-          placeholder='Busca "aula 301", "biblioteca"…'
+          etiqueta={t('Buscar un lugar del campus')}
+          placeholder={t('Busca "aula 301", "biblioteca"…')}
           valor={busqueda}
           onCambiar={setBusqueda}
           enterKeyHint="search"
         />
       </form>
 
-      <nav aria-label="Accesos rápidos" className="grid grid-cols-4 gap-2">
+      <nav aria-label={t('Accesos rápidos')} className="grid grid-cols-4 gap-2">
         {ACCESOS.map(({ a, texto, icono: Icono, color }) => (
           <Link key={a} to={a} className="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-2 py-3 text-center shadow-suave hover:bg-slate-50">
             <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${color}`}>
               <Icono className="h-5 w-5" aria-hidden />
             </span>
-            <span className="text-xs font-semibold leading-tight text-slate-800">{texto}</span>
+            <span className="text-xs font-semibold leading-tight text-slate-800">{t(texto)}</span>
           </Link>
         ))}
       </nav>
 
+      {/* Heurística 1: si alguien necesita ayuda ahora, se ve apenas se abre la app. */}
+      {pedidosAbiertos > 0 && (
+        <Link
+          to="/comunidad?tab=auxilio"
+          className="flex items-center gap-3 rounded-2xl border border-primary-200 bg-primary-50 p-3 hover:bg-primary-100"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-white">
+            <Car className="h-5 w-5" aria-hidden />
+          </span>
+          <span className="flex-1 text-sm text-primary-900">
+            <strong>
+              {pedidosAbiertos === 1
+                ? t('Un estudiante necesita ayuda con su vehículo')
+                : t('{n} estudiantes necesitan ayuda con su vehículo', { n: pedidosAbiertos })}
+            </strong>
+            <span className="block">{t('¿Estás cerca? Toca para ver dónde.')}</span>
+          </span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-primary-700" aria-hidden />
+        </Link>
+      )}
+
       <section>
-        <SectionTitle titulo="Espacios ahora" accion={<VerTodo a="/espacios" />} />
+        <SectionTitle titulo={t('Espacios ahora')} accion={<VerTodo a="/espacios" />} />
         {espacios === undefined ? (
           <Skeleton className="h-28" />
         ) : conDatos.length === 0 ? (
           <Link to="/espacios" className="block rounded-2xl border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-600">
-            Nadie reportó espacios en la última hora. <strong className="text-primary-700">Sé el primero en reportar →</strong>
+            {t('Nadie reportó espacios en la última hora.')} <strong className="text-primary-700">{t('Sé el primero en reportar')} →</strong>
           </Link>
         ) : (
           <>
             <p className="mb-2 text-sm text-slate-600" aria-live="polite">
-              {libres === 0 ? 'Ningún espacio libre según los últimos reportes.' : `${libres} ${libres === 1 ? 'espacio libre' : 'espacios libres'} ahora mismo.`}
+              {libres === 0
+                ? t('Ningún espacio libre según los últimos reportes.')
+                : libres === 1
+                  ? t('1 espacio libre ahora mismo.')
+                  : t('{n} espacios libres ahora mismo.', { n: libres })}
             </p>
             <ul className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
               {conDatos.map((e) => {
@@ -115,14 +143,14 @@ export function InicioPage() {
       </section>
 
       <section>
-        <SectionTitle titulo="Próximos eventos" accion={<VerTodo a="/eventos" />} />
+        <SectionTitle titulo={t('Próximos eventos')} accion={<VerTodo a="/eventos" />} />
         <div className="space-y-3">
           {eventos === undefined ? <Skeleton className="h-28" /> : eventos.slice(0, 2).map((e) => <EventCard key={e.id} evento={e} ahora={ahora} compacta />)}
         </div>
       </section>
 
       <section>
-        <SectionTitle titulo="Preguntas recientes" accion={<VerTodo a="/comunidad" />} />
+        <SectionTitle titulo={t('Preguntas recientes')} accion={<VerTodo a="/comunidad" />} />
         <div className="space-y-3">
           {preguntas === undefined ? (
             <Skeleton className="h-28" />
@@ -131,8 +159,6 @@ export function InicioPage() {
           )}
         </div>
       </section>
-
-      <p className="pt-2 text-center text-xs text-slate-500">Datos de ejemplo · Prototipo UniYa, Fase 1</p>
     </Pantalla>
   );
 }
@@ -140,7 +166,7 @@ export function InicioPage() {
 function VerTodo({ a }: { a: string }) {
   return (
     <Link to={a} className="flex min-h-[44px] items-center gap-0.5 rounded-lg px-1 text-sm font-semibold text-primary-700 hover:underline">
-      Ver todo <ChevronRight className="h-4 w-4" aria-hidden />
+      {t('Ver todo')} <ChevronRight className="h-4 w-4" aria-hidden />
     </Link>
   );
 }

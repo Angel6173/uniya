@@ -1,6 +1,6 @@
-import type { Evento, GrupoEstudio, Pregunta, ReporteEspacio, Usuario } from '../types';
+import type { Evento, GrupoEstudio, PedidoAyudaVehicular, Pregunta, Proyecto, ReporteEspacio, Usuario } from '../types';
 
-// Datos de ejemplo de la Fase 1.
+// Datos de ejemplo (en la Fase 2 también se usan para llenar Firestore la primera vez).
 // - Todos los nombres de estudiantes son FICTICIOS.
 // - Las fechas se calculan a partir de `ahora` para que la demo siempre se vea actual.
 
@@ -30,17 +30,13 @@ function inicioDeHoy(ahora: number) {
 function reportesIniciales(ahora: number): ReporteEspacio[] {
   // [lugarId, estado, minutos atrás, autor]
   const filas: [string, ReporteEspacio['estado'], number, string][] = [
-    ['bib-ingenierias', 'libre', 50, 'u-lucia'],
-    ['bib-ingenierias', 'medio', 12, 'u-diego'],
-    ['bib-ingenierias', 'medio', 4, 'u-valeria'],
-    ['bib-fips', 'libre', 9, 'u-andrea'],
-    ['est-sala-sistemas', 'lleno', 6, 'u-renzo'],
-    ['est-sala-sistemas', 'lleno', 2, 'u-lucia'],
+    ['bib-fips', 'libre', 50, 'u-lucia'],
+    ['bib-fips', 'medio', 12, 'u-diego'],
+    ['bib-fips', 'medio', 4, 'u-valeria'],
     ['est-rotonda', 'libre', 25, 'u-camila'],
-    ['est-sala-civil', 'medio', 95, 'u-diego'], // antiguo → se verá gris "sin datos recientes"
-    ['est-a', 'lleno', 3, 'u-mateo'],
-    ['est-b', 'medio', 18, 'u-jhon'],
-    ['est-motos', 'libre', 40, 'u-renzo'],
+    ['est-independencia', 'lleno', 3, 'u-mateo'],
+    ['est-paucarpata', 'medio', 18, 'u-jhon'],
+    ['est-venezuela', 'libre', 95, 'u-renzo'], // antiguo → se verá gris "sin datos recientes"
   ];
   return filas.map(([lugarId, estado, minAtras, usuarioId], i) => ({
     id: `r-seed-${i}`,
@@ -123,11 +119,11 @@ function preguntasIniciales(ahora: number): Pregunta[] {
 
 function gruposIniciales(): GrupoEstudio[] {
   return [
-    { id: 'g-1', curso: 'Cálculo I', tema: 'Repaso para el primer parcial: límites y derivadas', lugarId: 'bib-ingenierias', horario: 'Mar y Jue · 4:00–6:00 p. m.', cupos: 6, miembros: ['u-valeria', 'u-renzo', 'u-mateo'] },
+    { id: 'g-1', curso: 'Cálculo I', tema: 'Repaso para el primer parcial: límites y derivadas', lugarId: 'bib-fips', horario: 'Mar y Jue · 4:00–6:00 p. m.', cupos: 6, miembros: ['u-valeria', 'u-renzo', 'u-mateo'] },
     { id: 'g-2', curso: 'Estructuras de Datos', tema: 'Practicar árboles y grafos en C++', lugarId: 'lab-computo-1', horario: 'Lun · 6:00–8:00 p. m.', cupos: 5, miembros: ['u-andrea', 'u-lucia', 'u-renzo', 'u-jhon', 'u-diego'] },
     { id: 'g-3', curso: 'Física I', tema: 'Resolver la guía de dinámica', lugarId: 'est-rotonda', horario: 'Mié · 3:00–5:00 p. m.', cupos: 4, miembros: ['u-jhon', 'u-diego'] },
-    { id: 'g-4', curso: 'Química General', tema: 'Estequiometría y redox', lugarId: 'est-sala-civil', horario: 'Vie · 10:00 a. m.–12:00 m.', cupos: 6, miembros: ['u-camila'] },
-    { id: 'g-5', curso: 'Base de Datos', tema: 'Proyecto final: modelo entidad-relación', lugarId: 'est-sala-sistemas', horario: 'Sáb · 9:00–11:00 a. m.', cupos: 4, miembros: ['u-lucia', 'u-valeria'] },
+    { id: 'g-4', curso: 'Química General', tema: 'Estequiometría y redox', lugarId: 'bib-fips', horario: 'Vie · 10:00 a. m.–12:00 m.', cupos: 6, miembros: ['u-camila'] },
+    { id: 'g-5', curso: 'Base de Datos', tema: 'Proyecto final: modelo entidad-relación', lugarId: 'lab-computo-1', horario: 'Sáb · 9:00–11:00 a. m.', cupos: 4, miembros: ['u-lucia', 'u-valeria'] },
   ];
 }
 
@@ -203,6 +199,49 @@ function eventosIniciales(ahora: number): Evento[] {
   ];
 }
 
+function pedidosIniciales(ahora: number): PedidoAyudaVehicular[] {
+  return [
+    {
+      id: 'v-1', tipo: 'bateria', lugarId: 'est-independencia', estado: 'abierto', autorId: 'u-diego', fecha: ahora - 12 * MIN,
+      detalle: 'Mi auto no arranca, creo que es la batería. Tengo cables, solo necesito otro auto para pasar corriente. Es un Yaris plomo.',
+    },
+    {
+      id: 'v-2', tipo: 'llanta', lugarId: 'est-paucarpata', estado: 'en_camino', autorId: 'u-camila', ayudanteId: 'u-renzo', fecha: ahora - 25 * MIN,
+      detalle: 'Llanta baja en la parte de atrás. Tengo repuesto pero no sé usar la gata.',
+    },
+    {
+      id: 'v-3', tipo: 'llaves', lugarId: 'est-venezuela', estado: 'resuelto', autorId: 'u-jhon', ayudanteId: 'u-valeria',
+      fecha: ahora - 3 * HORA, resueltoEn: ahora - 2.5 * HORA,
+      detalle: 'Dejé las llaves de la moto puestas y alguien las guardó. ¿Alguien sabe dónde las entregan?',
+    },
+  ];
+}
+
+function proyectosIniciales(ahora: number): Proyecto[] {
+  return [
+    {
+      id: 'pr-1', titulo: 'App para reciclar en el campus', curso: 'Ingeniería de Software', autorId: 'u-lucia', fecha: ahora - 6 * HORA,
+      descripcion: 'Queremos ubicar los tachos de reciclaje y premiar a quien recicla. Ya tenemos el backend; nos falta alguien que diseñe las pantallas y alguien de Industrial para el plan de logística.',
+      buscan: ['Diseño', 'Industrial'], interesados: ['u-valeria'], abierto: true,
+    },
+    {
+      id: 'pr-2', titulo: 'Brazo robótico para la feria de proyectos', curso: 'Control Automático', autorId: 'u-renzo', fecha: ahora - 1 * DIA,
+      descripcion: 'Brazo de 4 ejes con servos y Arduino que clasifica piezas por color. Buscamos a alguien que programe la visión con cámara.',
+      buscan: ['Sistemas', 'Mecánica'], interesados: ['u-andrea', 'u-jhon'], abierto: true,
+    },
+    {
+      id: 'pr-3', titulo: 'Maqueta de planta de tratamiento de agua', autorId: 'u-camila', fecha: ahora - 2 * DIA,
+      descripcion: 'Proyecto integrador: maqueta funcional con sensores de turbidez. Necesitamos a alguien de Civil para la estructura y alguien que arme el tablero de datos.',
+      buscan: ['Civil', 'Sistemas', 'Electrónica'], interesados: [], abierto: true,
+    },
+    {
+      id: 'pr-4', titulo: 'Delivery de menús entre facultades', curso: 'Emprendimiento', autorId: 'u-valeria', fecha: ahora - 4 * DIA,
+      descripcion: 'Validamos la idea con 120 encuestas. Ya completamos el equipo, ¡gracias a todos!',
+      buscan: ['Sistemas', 'Diseño'], interesados: ['u-lucia', 'u-andrea', 'u-diego'], abierto: false,
+    },
+  ];
+}
+
 /** Crea todos los datos de ejemplo con fechas relativas a `ahora`. */
 export function crearDatosIniciales(ahora = Date.now()) {
   return {
@@ -211,5 +250,7 @@ export function crearDatosIniciales(ahora = Date.now()) {
     preguntas: preguntasIniciales(ahora),
     grupos: gruposIniciales(),
     eventos: eventosIniciales(ahora),
+    pedidos: pedidosIniciales(ahora),
+    proyectos: proyectosIniciales(ahora),
   };
 }

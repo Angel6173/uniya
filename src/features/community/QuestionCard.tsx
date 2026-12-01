@@ -1,6 +1,7 @@
 import { CheckCircle2, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { haceCuanto, plural } from '../../lib/formato';
+import { t } from '../../i18n';
+import { haceCuanto } from '../../lib/formato';
 import type { Pregunta } from '../../types';
 
 export function QuestionCard({ pregunta, autor, ahora }: { pregunta: Pregunta; autor: string; ahora: number }) {
@@ -21,11 +22,11 @@ export function QuestionCard({ pregunta, autor, ahora }: { pregunta: Pregunta; a
         </span>
         <span className="ml-auto flex items-center gap-1">
           <MessageCircle className="h-4 w-4" aria-hidden />
-          {plural(pregunta.respuestas.length, 'respuesta')}
+          {pregunta.respuestas.length === 1 ? t('1 respuesta') : t('{n} respuestas', { n: pregunta.respuestas.length })}
         </span>
         {resuelta && (
           <span className="flex items-center gap-1 font-semibold text-green-700">
-            <CheckCircle2 className="h-4 w-4" aria-hidden /> Resuelta
+            <CheckCircle2 className="h-4 w-4" aria-hidden /> {t('Resuelta')}
           </span>
         )}
       </div>

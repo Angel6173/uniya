@@ -7,7 +7,7 @@
 
 ## 1. Problema
 
-En el campus, los estudiantes (sobre todo los **cachimbos**) no encuentran aulas, laboratorios ni oficinas. No saben si hay sitio en la biblioteca, en las salas de estudio o en el estacionamiento hasta que llegan. Los eventos y talleres se pierden entre grupos de WhatsApp, y pedir ayuda (una duda de un curso, buscar grupo de estudio) depende de a quién conozcas.
+En el campus, los estudiantes (sobre todo los **cachimbos**) no encuentran aulas, laboratorios ni oficinas. No saben si hay sitio en la biblioteca, en las áreas comunes o en el estacionamiento hasta que llegan. Los eventos y talleres se pierden entre grupos de WhatsApp, y pedir ayuda (una duda de un curso, buscar grupo de estudio) depende de a quién conozcas.
 
 ### Usuarios
 
@@ -25,7 +25,7 @@ En el campus, los estudiantes (sobre todo los **cachimbos**) no encuentran aulas
 **Objetivos específicos:**
 1. **Mapa:** que un estudiante ubique cualquier aula, laboratorio u oficina del campus en menos de 30 segundos.
 2. **Comunidad:** ofrecer un espacio de preguntas, respuestas y grupos de estudio entre estudiantes.
-3. **Espacios:** mostrar la disponibilidad de bibliotecas, salas de estudio y estacionamientos con reportes colaborativos de un solo toque.
+3. **Espacios:** mostrar la disponibilidad de la biblioteca, las áreas comunes y los estacionamientos con reportes colaborativos de un solo toque.
 4. **Eventos:** reunir talleres, conferencias y actividades en una agenda filtrable.
 5. **Usabilidad:** evaluar el prototipo con estudiantes reales mediante el cuestionario **SUS** y una evaluación con las **10 heurísticas de Nielsen**, y mejorar según los resultados.
 
@@ -84,7 +84,7 @@ flowchart TD
 | Backend (Fase 2) | **Firebase**: Auth, Firestore, Hosting | Tiempo real entre celulares (`onSnapshot`) sin montar un servidor propio. |
 | PWA (Fase 3) | vite-plugin-pwa | Instalar la app desde el QR del stand. |
 
-**Decisión de arquitectura:** las pantallas nunca leen los datos directamente; todo pasa por `src/services/`. Hoy esos servicios usan datos de ejemplo; en la Fase 2 se cambian por Firebase **sin tocar las pantallas**.
+**Decisión de arquitectura:** las pantallas nunca leen los datos directamente; todo pasa por `src/services/`. En la Fase 1 esos servicios usaban datos de ejemplo; en la Fase 2 se conectaron a Firebase **sin reescribir las pantallas**.
 
 ## 6. Lo que ya está hecho (Fase 1)
 
@@ -99,6 +99,17 @@ flowchart TD
 - [x] Pantalla "¿Cómo funciona?" y estados vacíos que explican qué hacer.
 - [x] Simulación de tiempo real: con la app abierta en dos pestañas, un reporte en una aparece al instante en la otra.
 - [x] `npm run build` sin errores. Probado a 375 px sin errores en la consola.
+
+### Fase 2 (hecho)
+
+- [x] **Firebase Authentication** con Google, solo cuentas `@unsa.edu.pe` (las demás se rechazan con un mensaje que explica qué hacer).
+- [x] **Firestore en tiempo real** entre celulares: espacios, preguntas, grupos, eventos, proyectos y pedidos. Probado con dos usuarios a la vez en los emuladores de Firebase: un reporte "Lleno" aparece en el otro celular en menos de un segundo.
+- [x] Reglas de seguridad (`firestore.rules`) y modo local de respaldo si no hay internet.
+- [x] **Auxilio vehicular:** pedir ayuda → *abierto → en camino → resuelto*; quien ayuda gana 15 puntos cuando quien pidió confirma.
+- [x] **Proyectos interdisciplinarios:** tablón "busco integrante de…", con interesados y contacto por correo.
+- [x] **Rol de organizador** (cambio simulado en el perfil): publicar, editar y eliminar eventos, con Deshacer.
+- [x] **Recordatorios** 30 min antes de los eventos marcados con "Me interesa" (aviso en la app y notificación del navegador).
+- [x] Color principal **guinda UNSA** (contraste AA verificado; distinto del rojo "Lleno").
 
 ### Heurísticas de Nielsen aplicadas (para la monografía)
 

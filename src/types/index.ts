@@ -1,5 +1,5 @@
 // Tipos del modelo de datos de UniYa.
-// Son los mismos que se usarán en Firestore en la Fase 2.
+// Son los mismos documentos que se guardan en Firestore (Fase 2).
 
 export type Categoria =
   | 'facultad'
@@ -22,6 +22,8 @@ export interface Lugar {
   descripcion?: string;
   /** Palabras extra para el buscador (siglas, apodos que usan los estudiantes). */
   alias?: string[];
+  /** Solo estacionamientos: cantidad de espacios para autos (la usa el contador de la entrada). */
+  capacidad?: number;
 }
 
 export type EstadoEspacio = 'libre' | 'medio' | 'lleno';
@@ -64,14 +66,35 @@ export interface GrupoEstudio {
   miembros: string[];
 }
 
+export type TipoPedido = 'bateria' | 'llanta' | 'combustible' | 'llaves' | 'otro';
+export type EstadoPedido = 'abierto' | 'en_camino' | 'resuelto';
+
 export interface PedidoAyudaVehicular {
   id: string;
-  tipo: 'bateria' | 'llanta' | 'otro';
+  tipo: TipoPedido;
   lugarId: string;
   detalle: string;
-  estado: 'abierto' | 'en_camino' | 'resuelto';
+  estado: EstadoPedido;
   autorId: string;
   ayudanteId?: string;
+  fecha: number;
+  /** Cuándo se marcó como resuelto. */
+  resueltoEn?: number;
+}
+
+/** Tablón de proyectos interdisciplinarios: "busco integrante de diseño o de sistemas". */
+export interface Proyecto {
+  id: string;
+  titulo: string;
+  descripcion: string;
+  curso?: string;
+  /** Perfiles que se buscan (ej.: "Sistemas", "Diseño"). */
+  buscan: string[];
+  autorId: string;
+  /** Estudiantes que tocaron "Me interesa unirme". */
+  interesados: string[];
+  /** false = la convocatoria ya se cerró. */
+  abierto: boolean;
   fecha: number;
 }
 
@@ -87,6 +110,8 @@ export interface Evento {
   fin: number;
   descripcion: string;
   interesados: string[];
+  /** Organizador que lo publicó desde la app (los de ejemplo no lo tienen). */
+  creadorId?: string;
 }
 
 export interface Usuario {
@@ -99,7 +124,15 @@ export interface Usuario {
 }
 
 /** Registro de cada aporte que suma puntos (se muestra en el historial del perfil). */
-export type TipoAporte = 'reporte' | 'pregunta' | 'respuesta' | 'respuesta_util' | 'grupo_creado' | 'grupo_unido';
+export type TipoAporte =
+  | 'reporte'
+  | 'pregunta'
+  | 'respuesta'
+  | 'respuesta_util'
+  | 'grupo_creado'
+  | 'grupo_unido'
+  | 'proyecto'
+  | 'ayuda_vehicular';
 
 export interface Aporte {
   id: string;
@@ -110,4 +143,15 @@ export interface Aporte {
   fecha: number;
   /** Id del reporte, respuesta, grupo, etc. que generó el aporte (sirve para "Deshacer"). */
   refId: string;
+}
+
+// ── Preferencias de este dispositivo (accesibilidad e idioma) ──
+
+export type Idioma = 'es' | 'qu' | 'en';
+export type TamanoLetra = 'normal' | 'grande' | 'muy_grande';
+
+export interface Preferencias {
+  idioma: Idioma;
+  letra: TamanoLetra;
+  altoContraste: boolean;
 }

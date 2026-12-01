@@ -1,6 +1,7 @@
 import { CheckCircle2, Info, XCircle } from 'lucide-react';
 import { useEffect } from 'react';
 import { create } from 'zustand';
+import { t } from '../i18n';
 
 // Sistema de avisos (toasts).
 // Heurística 1 (visibilidad del estado): confirma cada acción.
@@ -8,11 +9,16 @@ import { create } from 'zustand';
 
 type TipoToast = 'exito' | 'error' | 'info';
 
+interface AccionToast {
+  texto: string;
+  alTocar: () => void;
+}
+
 interface ToastDatos {
   id: number;
   mensaje: string;
   tipo: TipoToast;
-  onDeshacer?: () => void;
+  accion?: AccionToast;
 }
 
 interface ToastStore {
@@ -27,9 +33,12 @@ const useToastStore = create<ToastStore>((set) => ({
   cerrar: () => set({ actual: null }),
 }));
 
-/** Muestra un aviso. Ej: toast({ mensaje: 'Reporte enviado', onDeshacer: () => ... }) */
-export function toast(opciones: { mensaje: string; tipo?: TipoToast; onDeshacer?: () => void }) {
-  useToastStore.getState().mostrar({ tipo: 'exito', ...opciones });
+/**
+ * Muestra un aviso. Ej: toast({ mensaje: 'Reporte enviado', onDeshacer: () => ... })
+ * `onDeshacer` es un atajo para el botón "Deshacer"; `accion` permite otro botón (ej.: "Ver").
+ */
+export function toast({ mensaje, tipo = 'exito', onDeshacer, accion }: { mensaje: string; tipo?: TipoToast; onDeshacer?: () => void; accion?: AccionToast }) {
+  useToastStore.getState().mostrar({ mensaje, tipo, accion: onDeshacer ? { texto: t('Deshacer'), alTocar: onDeshacer } : accion });
 }
 
 const ICONOS = { exito: CheckCircle2, error: XCircle, info: Info };
@@ -41,8 +50,8 @@ export function ToastHost() {
 
   useEffect(() => {
     if (!actual) return;
-    // Con "Deshacer" se deja más tiempo para reaccionar.
-    const id = setTimeout(cerrar, actual.onDeshacer ? 6000 : 3500);
+    // Con un botón ("Deshacer", "Ver") se deja más tiempo para reaccionar.
+    const id = setTimeout(cerrar, actual.accion ? 6000 : 3500);
     return () => clearTimeout(id);
   }, [actual, cerrar]);
 
@@ -62,16 +71,16 @@ export function ToastHost() {
             return <Icono className={`h-5 w-5 shrink-0 ${COLOR_ICONO[actual.tipo]}`} aria-hidden />;
           })()}
           <p className="flex-1 text-sm leading-snug">{actual.mensaje}</p>
-          {actual.onDeshacer && (
+          {actual.accion && (
             <button
               type="button"
-              className="min-h-[44px] shrink-0 rounded-lg px-3 text-sm font-semibold text-indigo-300 hover:bg-white/10"
+              className="min-h-[44px] shrink-0 rounded-lg px-3 text-sm font-semibold text-primary-300 hover:bg-white/10"
               onClick={() => {
-                actual.onDeshacer?.();
+                actual.accion?.alTocar();
                 cerrar();
               }}
             >
-              Deshacer
+              {actual.accion.texto}
             </button>
           )}
         </div>

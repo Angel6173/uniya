@@ -1,6 +1,6 @@
 import { useAppStore } from '../store/useAppStore';
 import type { GrupoEstudio, Pregunta, Respuesta } from '../types';
-import { crearSuscripcion, generarId, idUsuarioActual, quitarAportes, sumarAporte } from './base';
+import { crearSuscripcion, generarId, idUsuarioActual, quitarAportes, recortar, sumarAporte } from './base';
 
 // Servicio de la Comunidad de ayuda (Módulo 2): preguntas y respuestas + grupos de estudio.
 
@@ -17,10 +17,6 @@ export interface NuevoGrupo {
   lugarId: string;
   horario: string;
   cupos: number;
-}
-
-function recortar(texto: string, max = 40) {
-  return texto.length > max ? `${texto.slice(0, max - 1)}…` : texto;
 }
 
 function actualizarPregunta(id: string, cambio: (p: Pregunta) => Pregunta) {

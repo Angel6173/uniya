@@ -1,5 +1,6 @@
 import { Search, X } from 'lucide-react';
 import { forwardRef, type InputHTMLAttributes } from 'react';
+import { t } from '../i18n';
 
 // Caja de búsqueda con botón para borrar el texto.
 
@@ -29,7 +30,7 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(function S
         <button
           type="button"
           onClick={() => onCambiar('')}
-          aria-label="Borrar búsqueda"
+          aria-label={t('Borrar búsqueda')}
           className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
         >
           <X className="h-5 w-5" aria-hidden />

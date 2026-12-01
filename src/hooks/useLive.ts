@@ -4,7 +4,7 @@ type Suscribir<T> = (callback: (datos: T) => void) => () => void;
 
 /**
  * Conecta una pantalla a un servicio con `subscribe`.
- * Devuelve `undefined` mientras carga (en la Fase 2, mientras llega Firestore).
+ * Devuelve `undefined` mientras carga (en modo Firebase, mientras llega Firestore).
  *
  * Uso: const espacios = useLive(spacesService.subscribe);
  * Si la suscripción depende de un parámetro, pásalo en `deps`:

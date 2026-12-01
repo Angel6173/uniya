@@ -1,9 +1,11 @@
 import { SEMAFORO, type EstadoVisible } from '../features/spaces/estado';
+import { t } from '../i18n';
 
 // Insignia del semáforo. Además del color, siempre lleva TEXTO
 // (accesibilidad: no depender solo del color, por ejemplo para personas daltónicas).
 
-export function StatusBadge({ estado, grande = false }: { estado: EstadoVisible; grande?: boolean }) {
+/** `etiqueta` permite otro texto con el mismo color (ej.: "Cerrado" en gris). */
+export function StatusBadge({ estado, grande = false, etiqueta }: { estado: EstadoVisible; grande?: boolean; etiqueta?: string }) {
   const s = SEMAFORO[estado];
   return (
     <span
@@ -12,7 +14,7 @@ export function StatusBadge({ estado, grande = false }: { estado: EstadoVisible;
       }`}
     >
       <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.color }} aria-hidden />
-      {s.etiqueta}
+      {etiqueta ?? t(s.etiqueta)}
     </span>
   );
 }

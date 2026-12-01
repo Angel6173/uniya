@@ -7,11 +7,11 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-gradient-to-br from-primary-700 via-primary-600 to-sky-600 font-sans text-slate-900 antialiased;
+    @apply bg-gradient-to-br from-primary-800 via-primary-700 to-primary-950 font-sans text-slate-900 antialiased;
   }
   /* Accesibilidad: foco SIEMPRE visible al navegar con teclado. */
   :focus-visible {
-    outline: 3px solid #4f46e5;
+    outline: 3px solid #8f1d42;
     outline-offset: 2px;
   }
   /* Respeta a quien pidió menos animaciones en su sistema operativo. */
@@ -85,7 +85,42 @@
   font-family: inherit;
 }
 .leaflet-marker-icon:focus-visible {
-  outline: 3px solid #4f46e5;
+  outline: 3px solid #8f1d42;
   outline-offset: 2px;
   border-radius: 9999px;
+}
+
+/* ── Modo accesible: alto contraste (se activa en Perfil → Accesibilidad e idioma) ──
+   Oscurece textos grises y bordes, y quita los fondos suaves para que todo se lea mejor. */
+.alto-contraste body {
+  background: #000;
+}
+.alto-contraste :is(.text-slate-400, .text-slate-500, .text-slate-600, .text-slate-700, .text-slate-800) {
+  color: #000 !important;
+}
+.alto-contraste :is(.text-primary-600, .text-primary-700) {
+  color: #521328 !important;
+}
+.alto-contraste :is(.bg-slate-50, .bg-slate-100) {
+  background-color: #fff !important;
+}
+.alto-contraste :is(.border-slate-100, .border-slate-200, .border-slate-300) {
+  border-color: #000 !important;
+}
+.alto-contraste :is(.divide-slate-100) > * + * {
+  border-color: #000 !important;
+}
+.alto-contraste .shadow-suave {
+  box-shadow: 0 0 0 2px #000 !important;
+}
+.alto-contraste ::placeholder {
+  color: #334155;
+}
+.alto-contraste :focus-visible {
+  outline: 4px solid #000;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px #facc15;
+}
+.alto-contraste main a:not([class*='bg-']):not([class*='rounded-2xl']) {
+  text-decoration: underline;
 }

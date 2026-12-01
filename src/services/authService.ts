@@ -1,11 +1,12 @@
 import { UNIVERSIDAD } from '../data/campus';
 import { useAppStore } from '../store/useAppStore';
 import type { Aporte, Usuario } from '../types';
-import { crearSuscripcion, esperar, generarId } from './base';
+import { cargarFirebase, MODO } from './backend';
+import { crearSuscripcion, esperar, generarId, idUsuarioActual } from './base';
 
 // Servicio de sesión y usuarios.
-// Fase 1: inicio de sesión SIMULADO (solo se valida el correo, no hay contraseña real).
-// Fase 2: Firebase Authentication con Google, restringido al dominio institucional.
+// - Modo Firebase (Fase 2): Firebase Authentication con Google, solo cuentas @unsa.edu.pe.
+// - Modo local: inicio de sesión SIMULADO (solo se valida el correo, no hay contraseña).
 
 export type ResultadoLogin = { tipo: 'ok'; usuario: Usuario } | { tipo: 'nuevo'; correo: string };
 
@@ -29,6 +30,9 @@ export function validarCorreo(correoCrudo: string): string | null {
 }
 
 export const authService = {
+  /** 'firebase' = entrar con Google; 'local' = correo sin contraseña (prototipo). */
+  modo: MODO,
+
   subscribeUsuarioActual(callback: (usuario: Usuario | null) => void) {
     return crearSuscripcion(
       (s) => [s.sesionId, s.usuarios],
@@ -37,11 +41,40 @@ export const authService = {
     );
   },
 
+  /**
+   * Error al conectar con la base de datos (null = todo bien).
+   * No usa crearSuscripcion porque debe avisar justo mientras los datos aún no cargan.
+   */
+  subscribeErrorConexion(callback: (error: string | null) => void) {
+    callback(useAppStore.getState().errorConexion);
+    return useAppStore.subscribe((s, previo) => {
+      if (s.errorConexion !== previo.errorConexion) callback(s.errorConexion);
+    });
+  },
+
   estaLogueado() {
     return useAppStore.getState().sesionId !== null;
   },
 
-  /** Si el correo ya existe, inicia sesión. Si no, pide completar el perfil. */
+  /**
+   * Firebase: cuenta de Google que ya entró pero aún no completa su perfil (nombre y carrera).
+   * null = no hay nada pendiente.
+   */
+  subscribeCuentaPendiente(callback: (cuenta: { correo: string; nombre: string } | null) => void) {
+    return crearSuscripcion(
+      (s) => [s.sesionId, s.usuarios, s.cuenta],
+      (s) => (s.sesionId && s.cuenta && !s.usuarios.some((u) => u.id === s.sesionId) ? s.cuenta : null),
+      callback,
+    );
+  },
+
+  /** Firebase: abre la ventana de Google. Lanza un error con un mensaje claro si algo falla. */
+  async entrarConGoogle(): Promise<'ok' | 'nuevo'> {
+    const firebase = await cargarFirebase();
+    return firebase.entrarConGoogle();
+  },
+
+  /** Modo local: si el correo ya existe, inicia sesión. Si no, pide completar el perfil. */
   async login(correoCrudo: string): Promise<ResultadoLogin> {
     const error = validarCorreo(correoCrudo);
     if (error) throw new Error(error);
@@ -53,14 +86,17 @@ export const authService = {
     return { tipo: 'ok', usuario };
   },
 
+  /** Crea el perfil la primera vez. En Firebase el id es el de la cuenta de Google. */
   async registrar(datos: { correo: string; nombre: string; carrera: string }): Promise<Usuario> {
-    await esperar(400);
-    const usuario: Usuario = { id: generarId('u'), ...datos, rol: 'estudiante', puntos: 0 };
+    if (MODO === 'local') await esperar(400);
+    const id = MODO === 'firebase' ? idUsuarioActual() : generarId('u');
+    const usuario: Usuario = { id, ...datos, rol: 'estudiante', puntos: 0 };
     useAppStore.setState((s) => ({ usuarios: [...s.usuarios, usuario], sesionId: usuario.id }));
     return usuario;
   },
 
-  logout() {
+  async logout() {
+    if (MODO === 'firebase') await (await cargarFirebase()).salir();
     useAppStore.setState({ sesionId: null });
   },
 };
@@ -85,7 +121,16 @@ export const usersService = {
   },
 
   async actualizarPerfil(datos: { nombre: string; carrera: string }) {
-    const id = useAppStore.getState().sesionId;
+    const id = idUsuarioActual();
     useAppStore.setState((s) => ({ usuarios: s.usuarios.map((u) => (u.id === id ? { ...u, ...datos } : u)) }));
+  },
+
+  /**
+   * Cambio de rol SIMULADO para la demo (Perfil → "Modo organizador").
+   * En una versión real lo asignaría la universidad, no el propio estudiante.
+   */
+  async cambiarRol(rol: Usuario['rol']) {
+    const id = idUsuarioActual();
+    useAppStore.setState((s) => ({ usuarios: s.usuarios.map((u) => (u.id === id ? { ...u, rol } : u)) }));
   },
 };

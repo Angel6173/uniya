@@ -1,4 +1,6 @@
-// Funciones de formato de fechas, distancias y nombres (español de Perú).
+import { localeFechas, t } from '../i18n';
+
+// Funciones de formato de fechas, distancias y nombres (en el idioma elegido; por defecto, español de Perú).
 
 const MIN = 60_000;
 const HORA = 60 * MIN;
@@ -7,19 +9,31 @@ const DIA = 24 * HORA;
 /** "hace un momento", "hace 5 min", "hace 2 h", "hace 3 días". */
 export function haceCuanto(fecha: number, ahora = Date.now()) {
   const diff = Math.max(0, ahora - fecha);
-  if (diff < MIN) return 'hace un momento';
-  if (diff < HORA) return `hace ${Math.floor(diff / MIN)} min`;
-  if (diff < DIA) return `hace ${Math.floor(diff / HORA)} h`;
+  if (diff < MIN) return t('hace un momento');
+  if (diff < HORA) return t('hace {n} min', { n: Math.floor(diff / MIN) });
+  if (diff < DIA) return t('hace {n} h', { n: Math.floor(diff / HORA) });
   const dias = Math.floor(diff / DIA);
-  return dias === 1 ? 'ayer' : `hace ${dias} días`;
+  return dias === 1 ? t('ayer') : t('hace {n} días', { n: dias });
 }
 
-const formatoHora = new Intl.DateTimeFormat('es-PE', { hour: 'numeric', minute: '2-digit', hour12: true });
-const formatoDia = new Intl.DateTimeFormat('es-PE', { weekday: 'long', day: 'numeric', month: 'long' });
-const formatoDiaCorto = new Intl.DateTimeFormat('es-PE', { weekday: 'short', day: 'numeric', month: 'short' });
+/** Formateadores de fecha por idioma (se crean una vez y se reutilizan). */
+const formatos = new Map<string, Record<'hora' | 'dia' | 'diaCorto', Intl.DateTimeFormat>>();
+function formato() {
+  const locale = localeFechas();
+  let f = formatos.get(locale);
+  if (!f) {
+    f = {
+      hora: new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', hour12: true }),
+      dia: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }),
+      diaCorto: new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }),
+    };
+    formatos.set(locale, f);
+  }
+  return f;
+}
 
 export function hora(fecha: number) {
-  return formatoHora.format(fecha).replace(/\s+/g, ' ');
+  return formato().hora.format(fecha).replace(/\s+/g, ' ');
 }
 
 function inicioDelDia(fecha: number) {
@@ -36,16 +50,16 @@ export function diasDesdeHoy(fecha: number, ahora = Date.now()) {
 /** "Hoy", "Mañana" o "jueves 27 de noviembre". */
 export function etiquetaDia(fecha: number, ahora = Date.now()) {
   const dias = diasDesdeHoy(fecha, ahora);
-  if (dias === 0) return 'Hoy';
-  if (dias === 1) return 'Mañana';
-  const texto = formatoDia.format(fecha);
+  if (dias === 0) return t('Hoy');
+  if (dias === 1) return t('Mañana');
+  const texto = formato().dia.format(fecha);
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 /** "Hoy · 4:00 p. m." o "jue. 27 nov. · 10:00 a. m." */
 export function fechaCorta(fecha: number, ahora = Date.now()) {
   const dias = diasDesdeHoy(fecha, ahora);
-  const dia = dias === 0 ? 'Hoy' : dias === 1 ? 'Mañana' : formatoDiaCorto.format(fecha);
+  const dia = dias === 0 ? t('Hoy') : dias === 1 ? t('Mañana') : formato().diaCorto.format(fecha);
   return `${dia} · ${hora(fecha)}`;
 }
 

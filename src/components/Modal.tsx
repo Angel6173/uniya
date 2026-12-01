@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Button } from './ui';
+import { t } from '../i18n';
 
 // Ventana modal tipo "hoja" que sube desde abajo (cómoda en el celular).
 // Se cierra con Escape, con la X o tocando fuera (Heurística 3: siempre hay salida).
@@ -51,7 +52,7 @@ export function Modal({ abierto, titulo, onCerrar, children }: ModalProps) {
             type="button"
             data-cerrar
             onClick={onCerrar}
-            aria-label="Cerrar"
+            aria-label={t('Cerrar')}
             className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
           >
             <X className="h-5 w-5" aria-hidden />
@@ -80,7 +81,7 @@ export function ConfirmDialog({ abierto, titulo, mensaje, textoConfirmar, peligr
       <p className="text-slate-600">{mensaje}</p>
       <div className="mt-6 flex gap-3">
         <Button variante="secundario" className="flex-1" onClick={onCancelar}>
-          Cancelar
+          {t('Cancelar')}
         </Button>
         <Button variante={peligroso ? 'peligro' : 'primario'} className="flex-1" onClick={onConfirmar}>
           {textoConfirmar}

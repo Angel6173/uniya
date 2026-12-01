@@ -13,3 +13,9 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# PWA: el service worker no se guarda en caché, para que las versiones nuevas lleguen al instante.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
