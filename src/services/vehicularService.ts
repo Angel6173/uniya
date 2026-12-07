@@ -82,7 +82,8 @@ export const vehicularService = {
     if (pedido.autorId !== yo) throw new Error('Solo quien pidió la ayuda puede marcarla como resuelta.');
     actualizar(id, (p) => ({ ...p, estado: 'resuelto', resueltoEn: Date.now() }));
     if (pedido.ayudanteId) {
-      sumarAporte(pedido.ayudanteId, 'ayuda_vehicular', 'Ayudaste a un compañero con su vehículo', id);
+      // Ayudar a la misma persona da puntos una vez al día (evita pedidos "de mentira" entre amigos).
+      sumarAporte(pedido.ayudanteId, 'ayuda_vehicular', 'Ayudaste a un compañero con su vehículo', id, `ayuda:${pedido.autorId}`);
     }
   },
 

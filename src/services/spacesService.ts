@@ -46,7 +46,8 @@ export const spacesService = {
     const reporte: ReporteEspacio = { id: generarId('r'), lugarId, estado, usuarioId, fecha: Date.now() };
     useAppStore.setState((s) => ({ reportes: [...s.reportes, reporte] }));
     const lugar = LUGARES.find((l) => l.id === lugarId);
-    sumarAporte(usuarioId, 'reporte', `Reportaste ${lugar?.nombre ?? 'un espacio'}: ${ETIQUETA[estado]}`, reporte.id);
+    // El mismo lugar da puntos una vez cada 30 min (ver límites en base.ts).
+    sumarAporte(usuarioId, 'reporte', `Reportaste ${lugar?.nombre ?? 'un espacio'}: ${ETIQUETA[estado]}`, reporte.id, lugarId);
     return reporte;
   },
 

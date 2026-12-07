@@ -93,6 +93,10 @@ export function AyudaPage() {
         <p className="mt-2 text-sm text-slate-600">
           Niveles: {NIVELES.map((n) => `${n.nombre} (${n.desde}+)`).join(' → ')}.
         </p>
+        <p className="mt-1 text-sm text-slate-600">
+          Para que sea justo: el mismo lugar suma puntos una vez cada 30 min, solo tu primera respuesta en cada pregunta suma,
+          responder tu propia pregunta no suma y cada tipo de aporte tiene un máximo de puntos por día.
+        </p>
         <p className="mt-1 text-sm text-slate-600">¿Te equivocaste? Toca "Deshacer" en el aviso que aparece abajo.</p>
       </Card>
     </Pantalla>

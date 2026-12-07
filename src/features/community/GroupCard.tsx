@@ -5,7 +5,7 @@ import { Card } from '../../components/Card';
 import { ConfirmDialog } from '../../components/Modal';
 import { toast } from '../../components/Toast';
 import { Avatar, Button } from '../../components/ui';
-import { PUNTOS } from '../../services/base';
+import { textoPuntos } from '../profile/textoPuntos';
 import { communityService } from '../../services/communityService';
 import { placesService } from '../../services/placesService';
 import type { GrupoEstudio, Usuario } from '../../types';
@@ -28,7 +28,7 @@ export function GroupCard({ grupo, yoId, usuarios }: GroupCardProps) {
     try {
       await communityService.unirse(grupo.id);
       toast({
-        mensaje: `Te uniste al grupo de ${grupo.curso}. +${PUNTOS.grupo_unido} pt`,
+        mensaje: `Te uniste al grupo de ${grupo.curso}. ${textoPuntos('grupo_unido', grupo.id)}`,
         onDeshacer: () => void communityService.salir(grupo.id),
       });
     } catch (e) {

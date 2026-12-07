@@ -6,7 +6,7 @@ import { ConfirmDialog } from '../components/Modal';
 import { toast } from '../components/Toast';
 import { Button, SelectField, TextArea, TextField } from '../components/ui';
 import { FACULTADES } from '../data/campus';
-import { PUNTOS } from '../services/base';
+import { textoPuntos } from '../features/profile/textoPuntos';
 import { communityService } from '../services/communityService';
 
 // Formulario para publicar una pregunta.
@@ -44,7 +44,7 @@ export function NuevaPreguntaPage() {
       curso: curso.trim() || undefined,
       facultad: facultad || undefined,
     });
-    toast({ mensaje: `Pregunta publicada. +${PUNTOS.pregunta} pts` });
+    toast({ mensaje: `Pregunta publicada. ${textoPuntos('pregunta', pregunta.id)}` });
     navigate(`/comunidad/preguntas/${pregunta.id}`, { replace: true });
   }
 

@@ -3,7 +3,7 @@
 Prototipo del curso **Interacción Humano-Computador (IHC)**. Web app *mobile-first* e instalable (PWA) para estudiantes de la UNSA (Área de Ingenierías): mapa del campus con "mi ubicación", disponibilidad de espacios, contador de estacionamientos, comunidad de ayuda (preguntas, grupos, proyectos y auxilio vehicular) y eventos. Disponible en español, quechua e inglés, con letra grande y alto contraste.
 
 > La app funciona de dos formas:
-> - **Con Firebase:** inicio de sesión con Google (solo `@unsa.edu.pe`) y datos compartidos en **tiempo real** entre celulares. Cómo activarlo: [docs/FIREBASE.md](docs/FIREBASE.md).
+> - **Con Firebase:** inicio de sesión con Google (solo `@unsa.edu.pe`) y datos compartidos en **tiempo real** entre celulares. Se conecta con los datos de `.env.production` (publicación) o `.env.local` (tu computadora).
 > - **Sin configurar nada (modo local):** datos de ejemplo guardados en el navegador, como en la Fase 1. Sirve también de plan B sin internet.
 
 ## Cómo correrlo
@@ -18,7 +18,7 @@ npm run dev      # abre http://localhost:5173
 - **Probar en el celular:** con la PC y el celular en la misma red Wi-Fi, abre la dirección `Network:` que muestra `npm run dev` (por ejemplo `http://192.168.1.20:5173`).
 - **Probar a 375 px en la PC:** F12 → ícono de celular (modo dispositivo) → iPhone SE o 375 de ancho.
 - **Versión final:** `npm run build` genera la carpeta `dist/`; `npm run preview` la sirve (ahí se puede probar la PWA: instalar y abrir sin internet).
-- **Publicar:** Netlify publica solo cada vez que se sube a GitHub (`netlify.toml`). Para el modo Firebase, las variables `VITE_FIREBASE_...` van en Netlify (ver [docs/FIREBASE.md](docs/FIREBASE.md), paso 6).
+- **Publicar:** Netlify publica solo cada vez que se sube a GitHub (`netlify.toml`) y toma la conexión con Firebase de `.env.production`.
 
 ## Para la demo
 
@@ -48,8 +48,7 @@ src/
   i18n/         Traducciones: t('texto en español') → quechua (qu.ts) o inglés (en.ts)
   lib/          Formato de fechas, distancias y textos; instalación de la PWA
   types/        Tipos de TypeScript del modelo de datos
-docs/AVANCE.md   Resumen para la reunión de avance
-docs/FIREBASE.md Paso a paso para conectar Firebase (y probar con emuladores)
+docs/            Artículo IEEE (PDF y fuente LaTeX en docs/articulo/) y documento de funcionalidades
 firestore.rules  Reglas de seguridad de la base de datos
 netlify.toml     Publicación en Netlify (rutas de la app y service worker)
 .env.example     Variables para conectar Firebase (copiar como .env.local)

@@ -1,6 +1,6 @@
 import { toast } from '../../components/Toast';
 import { t } from '../../i18n';
-import { PUNTOS } from '../../services/base';
+import { textoPuntos } from '../profile/textoPuntos';
 import { spacesService } from '../../services/spacesService';
 import type { EstadoEspacio, Lugar } from '../../types';
 import { SEMAFORO } from './estado';
@@ -14,7 +14,7 @@ export async function reportarConAviso(lugar: Lugar, estado: EstadoEspacio) {
     const reporte = await spacesService.report(lugar.id, estado);
     // Heurística 1: confirmar lo que pasó. Heurística 3: permitir deshacer.
     toast({
-      mensaje: t('{lugar}: {estado}. ¡Gracias! +{pts} pts', { lugar: lugar.nombre, estado: t(SEMAFORO[estado].etiqueta), pts: PUNTOS.reporte }),
+      mensaje: t('{lugar}: {estado}. ¡Gracias! {puntos}', { lugar: lugar.nombre, estado: t(SEMAFORO[estado].etiqueta), puntos: textoPuntos('reporte', reporte.id) }),
       onDeshacer: async () => {
         await spacesService.undoReport(reporte.id);
         toast({ tipo: 'info', mensaje: t('Reporte deshecho. Se quitaron los puntos.') });

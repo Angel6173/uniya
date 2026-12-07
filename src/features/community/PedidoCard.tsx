@@ -7,7 +7,7 @@ import { toast } from '../../components/Toast';
 import { Button } from '../../components/ui';
 import { nombreAutor } from '../../hooks/useUsuarioActual';
 import { haceCuanto, primerNombre } from '../../lib/formato';
-import { PUNTOS } from '../../services/base';
+import { puntosDeAccion } from '../../services/base';
 import { placesService } from '../../services/placesService';
 import { vehicularService } from '../../services/vehicularService';
 import type { PedidoAyudaVehicular, Usuario } from '../../types';
@@ -63,7 +63,10 @@ export function PedidoCard({ pedido, yoId, usuarios, ahora }: PedidoCardProps) {
       () => vehicularService.resolver(pedido.id),
       () =>
         toast({
-          mensaje: ayudante ? `Marcado como resuelto. ${primerNombre(ayudante.nombre)} gana +${PUNTOS.ayuda_vehicular} pts` : 'Marcado como resuelto',
+          mensaje:
+            ayudante && puntosDeAccion('ayuda_vehicular', pedido.id, ayudante.id).puntos > 0
+              ? `Marcado como resuelto. ${primerNombre(ayudante.nombre)} gana +${puntosDeAccion('ayuda_vehicular', pedido.id, ayudante.id).puntos} pts`
+              : 'Marcado como resuelto',
           onDeshacer: () => void vehicularService.reabrir(pedido.id),
         }),
     );

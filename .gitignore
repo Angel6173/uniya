@@ -6,3 +6,5 @@ dist
 .DS_Store
 CLAUDE.md
 .env
+# Documentos internos del equipo (se quedan en la computadora, no se suben)
+docs/*.md

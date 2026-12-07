@@ -143,6 +143,8 @@ export interface Aporte {
   fecha: number;
   /** Id del reporte, respuesta, grupo, etc. que generó el aporte (sirve para "Deshacer"). */
   refId: string;
+  /** Lo que no debe repetirse para volver a ganar puntos (ej.: el lugar reportado). */
+  clave?: string;
 }
 
 // ── Preferencias de este dispositivo (accesibilidad e idioma) ──

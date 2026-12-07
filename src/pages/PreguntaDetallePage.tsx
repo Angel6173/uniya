@@ -11,6 +11,7 @@ import { useAhora, useLive } from '../hooks/useLive';
 import { nombreAutor, useUsuarioActual, useUsuarios } from '../hooks/useUsuarioActual';
 import { haceCuanto, plural } from '../lib/formato';
 import { PUNTOS } from '../services/base';
+import { textoPuntos } from '../features/profile/textoPuntos';
 import { communityService } from '../services/communityService';
 import type { Pregunta, Respuesta } from '../types';
 
@@ -62,7 +63,7 @@ export function PreguntaDetallePage() {
     setEnviando(false);
     setTexto('');
     toast({
-      mensaje: `Respuesta publicada. +${PUNTOS.respuesta} pts`,
+      mensaje: `Respuesta publicada. ${textoPuntos('respuesta', respuesta.id)}`,
       onDeshacer: () => {
         void communityService.eliminarRespuesta(p.id, respuesta.id);
         setTexto(respuesta.texto); // devuelve el texto al campo para editarlo

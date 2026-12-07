@@ -1,6 +1,6 @@
 import { useAppStore } from '../store/useAppStore';
 import type { GrupoEstudio, Pregunta, Respuesta } from '../types';
-import { crearSuscripcion, generarId, idUsuarioActual, quitarAportes, recortar, sumarAporte } from './base';
+import { crearSuscripcion, generarId, idUsuarioActual, quitarAportes, recortar, sinPuntosPorPropio, sumarAporte } from './base';
 
 // Servicio de la Comunidad de ayuda (Módulo 2): preguntas y respuestas + grupos de estudio.
 
@@ -69,7 +69,9 @@ export const communityService = {
     const pregunta = buscarPregunta(preguntaId);
     const respuesta: Respuesta = { id: generarId('res'), texto, autorId, fecha: Date.now(), util: false };
     actualizarPregunta(preguntaId, (p) => ({ ...p, respuestas: [...p.respuestas, respuesta] }));
-    sumarAporte(autorId, 'respuesta', `Respondiste: "${recortar(pregunta.titulo)}"`, respuesta.id);
+    // Responder tu propia pregunta no da puntos; en cada pregunta, solo tu primera respuesta suma.
+    if (pregunta.autorId === autorId) sinPuntosPorPropio('respuesta', respuesta.id);
+    else sumarAporte(autorId, 'respuesta', `Respondiste: "${recortar(pregunta.titulo)}"`, respuesta.id, preguntaId);
     return respuesta;
   },
 

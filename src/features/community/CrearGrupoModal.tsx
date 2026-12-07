@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Modal } from '../../components/Modal';
 import { toast } from '../../components/Toast';
 import { Button, SelectField, TextField } from '../../components/ui';
-import { PUNTOS } from '../../services/base';
+import { textoPuntos } from '../profile/textoPuntos';
 import { communityService } from '../../services/communityService';
 import { placesService } from '../../services/placesService';
 import { CATEGORIAS } from '../map/categorias';
@@ -73,7 +73,7 @@ export function CrearGrupoModal({ abierto, onCerrar }: { abierto: boolean; onCer
     limpiar();
     onCerrar();
     toast({
-      mensaje: `Grupo de ${grupo.curso} creado. +${PUNTOS.grupo_creado} pts`,
+      mensaje: `Grupo de ${grupo.curso} creado. ${textoPuntos('grupo_creado', grupo.id)}`,
       onDeshacer: () => void communityService.eliminarGrupo(grupo.id),
     });
   }

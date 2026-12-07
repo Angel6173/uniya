@@ -1,0 +1,558 @@
+\documentclass[conference]{IEEEtran}
+
+% ==========================================
+% PAQUETES
+% ==========================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+% Imagen que no falla si el archivo aún no se subió a Overleaf.
+\newcommand{\captura}[1]{%
+  \IfFileExists{img/#1}{\includegraphics[width=0.23\textwidth]{img/#1}}%
+  {\fbox{\parbox[c][4cm][c]{0.2\textwidth}{\centering\footnotesize Subir img/#1}}}}
+
+% Texto pendiente de completar (resaltado).
+\newcommand{\pendiente}[1]{\colorbox{yellow!40}{#1}}
+
+% ¿Ya se hicieron las pruebas con usuarios?
+%   \resultadosfalse -> se muestra el PLAN de pruebas (sin resultados).
+%   \resultadostrue  -> se muestra la tabla de resultados para llenar.
+\newif\ifresultados
+\resultadosfalse
+
+% ==========================================
+% DOCUMENTO
+% ==========================================
+\begin{document}
+
+\title{UniYa: Plataforma de Orientación, Disponibilidad de Espacios y Colaboración para los Estudiantes de la UNSA}
+
+% ==========================================
+% AUTORES
+% ==========================================
+\author{
+\IEEEauthorblockN{
+Deyci Andrea Camargo Ramos,
+Vanessa Katherine Condori Espinoza,
+Mathias Hernan Chamana Gonzales,\\
+Santiago Cristopher Gutiérrez Ramos,
+Angel Gabriel Hancco Flores}
+\IEEEauthorblockA{
+Escuela Profesional de Ingeniería de Sistemas\\
+Universidad Nacional de San Agustín de Arequipa\\
+Asignatura: Interacción Humano-Computador (IHC)\\
+Arequipa, Perú}
+}
+
+\maketitle
+
+% ==========================================
+% RESUMEN
+% ==========================================
+\begin{abstract}
+Los estudiantes del Área de Ingenierías de la Universidad Nacional de San Agustín de Arequipa (UNSA), en especial los ingresantes, tienen dificultades para ubicar aulas, laboratorios y oficinas; no saben si hay sitio en la biblioteca o en el estacionamiento hasta que llegan, y la información de eventos y la ayuda entre compañeros se dispersa en grupos de mensajería. Este trabajo presenta UniYa, una aplicación web progresiva (PWA) con enfoque \textit{mobile-first}, diseñada con un proceso de Diseño Centrado en el Usuario. UniYa integra un mapa interactivo del campus con ubicación del usuario y ruta a pie; un semáforo de disponibilidad de espacios alimentado por reportes colaborativos de un toque; un contador de ocupación de estacionamientos; una comunidad de ayuda (preguntas y respuestas, grupos de estudio, proyectos interdisciplinarios y auxilio vehicular) y una agenda de eventos con recordatorios. Los datos se sincronizan en tiempo real entre dispositivos mediante Firebase, y el acceso se restringe a cuentas institucionales @unsa.edu.pe. La interfaz ofrece modo accesible (letra grande, alto contraste y compatibilidad con lectores de pantalla) y está disponible en español, quechua e inglés. El diseño se guió por las diez heurísticas de Nielsen y las pautas WCAG 2.1 nivel AA. Setenta y tres pruebas automatizadas de extremo a extremo y una sincronización entre dispositivos menor a un segundo muestran que el prototipo es viable para su uso en el campus.
+\end{abstract}
+
+\begin{IEEEkeywords}
+interacción humano-computador, diseño centrado en el usuario, usabilidad, aplicación web progresiva, accesibilidad, colaboración universitaria, heurísticas de Nielsen.
+\end{IEEEkeywords}
+
+% ==========================================
+% I. INTRODUCCIÓN
+% ==========================================
+\section{Introducción}
+
+La incorporación de herramientas tecnológicas en el entorno universitario permite mejorar el acceso a la información, facilitar la comunicación y optimizar las actividades de la comunidad estudiantil.
+
+En la UNSA, los estudiantes necesitan consultar constantemente la ubicación de aulas, pabellones, laboratorios y oficinas, saber si hay espacios disponibles y enterarse de las actividades académicas. También surgen situaciones en las que requieren apoyo de otros estudiantes: resolver una duda de un curso, encontrar compañeros para un trabajo o recibir ayuda cuando su vehículo falla en el estacionamiento.
+
+Sin embargo, esta información se encuentra distribuida en distintas plataformas, redes sociales y grupos de mensajería, lo que dificulta su consulta y centralización.
+
+Ante esta situación se propone UniYa, una plataforma web que reúne estos servicios en un solo entorno digital, aprovechando la colaboración entre los propios estudiantes. El proyecto se desarrolla en la asignatura Interacción Humano-Computador (IHC) y pone el foco en el diseño de la interacción, la usabilidad y la accesibilidad.
+
+% ==========================================
+% II. PROBLEMA Y JUSTIFICACIÓN
+% ==========================================
+\section{Planteamiento del problema y justificación}
+
+\subsection{Problema}
+
+Los estudiantes enfrentan cuatro dificultades principales:
+\begin{itemize}
+    \item \textbf{Orientación:} los ingresantes («cachimbos») no saben dónde quedan las facultades, pabellones, aulas y oficinas.
+    \item \textbf{Incertidumbre sobre los espacios:} solo saben si la biblioteca o el estacionamiento están llenos cuando llegan, y pierden tiempo.
+    \item \textbf{Información dispersa:} los eventos y talleres se pierden entre grupos de mensajería.
+    \item \textbf{Ayuda limitada:} recibir ayuda depende de a quién conozca cada estudiante.
+\end{itemize}
+
+\subsection{Justificación y responsabilidad social}
+
+\begin{itemize}
+    \item \textbf{Inclusión de ingresantes:} reduce la barrera de orientación en las primeras semanas de estudio.
+    \item \textbf{Ahorro de tiempo y movilidad:} conocer la ocupación antes de desplazarse evita viajes innecesarios y congestión en las puertas de los estacionamientos.
+    \item \textbf{Solidaridad entre pares:} la comunidad de ayuda y el auxilio vehicular canalizan la colaboración, que se incentiva con puntos y niveles.
+    \item \textbf{Accesibilidad e interculturalidad:} el modo accesible apoya a personas con baja visión o ceguera, y la interfaz en quechua reconoce a estudiantes cuya lengua materna no es el castellano.
+    \item \textbf{Costo cero:} se usan servicios con plan gratuito y mapas abiertos, sin hardware adicional.
+\end{itemize}
+
+% ==========================================
+% III. DESCRIPCIÓN GENERAL
+% ==========================================
+\section{Descripción general de UniYa}
+
+UniYa es una aplicación web para los estudiantes de la UNSA, orientada inicialmente al Área de Ingenierías y extensible a las demás áreas. Se diseñó primero para el celular (375~px de ancho) y se adapta a la computadora; además, se puede instalar como una aplicación.
+
+\subsection{Identidad del proyecto}
+
+\begin{itemize}
+    \item \textbf{Nombre:} UniYa.
+    \item \textbf{Eslogan:} Todo tu campus en una app.
+    \item \textbf{Lema:} La UNSA más cerca de ti.
+    \item \textbf{Frase representativa:} Encuentra. Pregunta. Comparte. Conecta.
+    \item \textbf{Público objetivo:} estudiantes de la UNSA.
+    \item \textbf{Acceso:} \url{https://uniya-unsa.netlify.app}
+    \item \textbf{Color institucional:} guinda (\#8f1d42).
+\end{itemize}
+
+\subsection{Perfiles de usuario}
+
+\begin{itemize}
+    \item \textbf{Estudiante ingresante:} quiere ubicarse en el campus.
+    \item \textbf{Estudiante regular:} busca espacios para estudiar, grupos de estudio y eventos.
+    \item \textbf{Estudiante con vehículo:} necesita saber si hay espacio en el estacionamiento y, a veces, ayuda con su vehículo.
+    \item \textbf{Organizador:} publica, edita y elimina eventos.
+\end{itemize}
+
+% ==========================================
+% IV. OBJETIVOS
+% ==========================================
+\section{Objetivos}
+
+\subsection{Objetivo general}
+
+Desarrollar una aplicación web progresiva, centrada en el usuario, que facilite la experiencia universitaria de los estudiantes de la UNSA mediante herramientas de orientación, consulta de espacios, colaboración e información, con una usabilidad demostrada según criterios de IHC.
+
+\subsection{Objetivos específicos}
+
+\begin{enumerate}
+    \item Identificar los perfiles de usuario y sus necesidades para obtener un catálogo de requisitos priorizado.
+    \item Implementar un mapa interactivo con buscador, filtros, ficha de lugar, ubicación del usuario y ruta a pie.
+    \item Implementar un sistema colaborativo de reporte de disponibilidad de espacios y un contador de ocupación de estacionamientos.
+    \item Implementar una comunidad de ayuda y una agenda de eventos con recordatorios.
+    \item Sincronizar los datos en tiempo real entre dispositivos, con acceso restringido a cuentas @unsa.edu.pe.
+    \item Aplicar las diez heurísticas de Nielsen y las pautas WCAG 2.1 AA, con modo accesible y soporte multilingüe.
+    \item Evaluar la usabilidad del prototipo mediante evaluación heurística, pruebas con usuarios y el cuestionario SUS.
+\end{enumerate}
+
+% ==========================================
+% V. ALCANCE
+% ==========================================
+\section{Alcance}
+
+El proyecto abarca el campus del Área de Ingenierías de la UNSA. Los requisitos se priorizaron en tres niveles: P1 (imprescindible para la feria), P2 (deseable) y P3 (idea futura). Se implementaron todos los requisitos P1 y la mayoría de los P2 (Tabla~\ref{tab:rf}).
+
+\textbf{Fuera del alcance:} rutas que sigan los caminos peatonales reales, mapas por pisos, sensores físicos en los estacionamientos, notificaciones con la aplicación cerrada y asistente virtual.
+
+\textbf{Recursos:} un equipo de cinco estudiantes con roles de análisis y experiencia de usuario, desarrollo de interfaz, datos e integración, pruebas con usuarios y documentación; computadoras y celulares propios; y servicios gratuitos (Firebase plan Spark, Netlify, GitHub y OpenStreetMap).
+
+\textbf{Plazos:} cuatro fases durante el semestre 2026-B (Tabla~\ref{tab:fases}), con la entrega del prototipo y el artículo en diciembre de 2026.
+
+% ==========================================
+% VI. MARCO TEÓRICO
+% ==========================================
+\section{Marco teórico}
+
+\textbf{Diseño Centrado en el Usuario (DCU).} La norma ISO 9241-210 \cite{iso9241} define un proceso iterativo: comprender el contexto de uso, especificar requisitos, producir soluciones de diseño y evaluarlas con usuarios.
+
+\textbf{Heurísticas de Nielsen.} Son diez principios generales para el diseño de interfaces \cite{nielsen93,nielsen94}. Se usan para guiar el diseño y para la evaluación heurística.
+
+\textbf{System Usability Scale (SUS).} Es un cuestionario de diez ítems con escala de Likert de cinco puntos que da una puntuación de 0 a 100 \cite{brooke}. Un valor mayor a 68 se considera por encima del promedio \cite{bangor}.
+
+\textbf{Accesibilidad.} Las pautas WCAG 2.1 \cite{wcag} establecen criterios verificables, como un contraste mínimo de 4,5:1 para el texto y nombres accesibles para los controles.
+
+\textbf{Aplicación web progresiva (PWA).} Es una aplicación web instalable que funciona sin conexión gracias a un \textit{manifest} y un \textit{service worker} \cite{pwa}.
+
+% ==========================================
+% VII. METODOLOGÍA
+% ==========================================
+\section{Metodología}
+
+Se siguió un proceso de DCU iterativo e incremental \cite{iso9241} en cuatro fases documentadas, cada una con un incremento funcional verificado (Tabla~\ref{tab:fases}). Al cierre de cada fase se compiló el sistema, se revisó la interfaz a 375~px de ancho y se ejecutaron pruebas automatizadas de extremo a extremo.
+
+\begin{table}[!t]
+\centering
+\caption{Fases del proyecto}
+\label{tab:fases}
+\footnotesize
+\begin{tabular}{p{1.4cm}p{3.3cm}p{2.7cm}}
+\toprule
+\textbf{Fase} & \textbf{Actividades} & \textbf{Artefactos} \\
+\midrule
+0. Análisis & Contexto, perfiles de usuario, problema y priorización & Perfiles, requisitos P1/P2/P3, riesgos \\
+1. Prototipo funcional & Navegación, arquitectura por capas, módulos P1 con datos de ejemplo & Mapa de navegación, arquitectura, prototipo programado \\
+2. Funcionalidad real & Inicio de sesión con Google, base de datos en tiempo real, módulos P2, reglas de seguridad & Modelo de datos, reglas de acceso, pruebas con dos usuarios \\
+3. Feria & Lugares validados, contador de estacionamientos, ubicación y ruta, accesibilidad, idiomas, PWA & Prototipo publicado, evaluación heurística, pruebas con usuarios y SUS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==========================================
+% VIII. ARTEFACTOS DE ANÁLISIS
+% ==========================================
+\section{Artefactos de análisis}
+
+\subsection{Requisitos funcionales}
+
+\begin{table}[!t]
+\centering
+\caption{Requisitos funcionales}
+\label{tab:rf}
+\footnotesize
+\begin{tabular}{p{0.8cm}p{5.6cm}p{0.6cm}}
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Prior.} \\
+\midrule
+RF01 & Iniciar sesión solo con cuenta Google @unsa.edu.pe & P1 \\
+RF02 & Mapa con marcadores por categoría y filtros & P1 \\
+RF03 & Buscador instantáneo con búsquedas recientes & P1 \\
+RF04 & Ficha de lugar y «Cómo llegar» con distancia y tiempo & P1 \\
+RF05 & Mi ubicación y ruta a pie dibujada & P2 \\
+RF06 & Semáforo de disponibilidad con antigüedad del dato & P1 \\
+RF07 & Reporte colaborativo en un toque con «Deshacer» & P1 \\
+RF08 & Contador de ocupación de estacionamientos & P2 \\
+RF09 & Preguntas y respuestas; marcar la respuesta útil & P1 \\
+RF10 & Grupos de estudio: listar, crear y unirse & P1 \\
+RF11 & Tablón de proyectos interdisciplinarios & P2 \\
+RF12 & Auxilio vehicular: abierto, en camino, resuelto & P2 \\
+RF13 & Agenda de eventos con filtros y «Me interesa» & P1 \\
+RF14 & Recordatorio 30 minutos antes de un evento & P2 \\
+RF15 & Organizador: crear, editar y eliminar eventos & P2 \\
+RF16 & Perfil con puntos, niveles e historial de aportes & P1 \\
+RF17 & Inicio con resumen y accesos rápidos & P1 \\
+RF18 & Modo accesible e idiomas (español, quechua, inglés) & P2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Requisitos no funcionales}
+
+\begin{table}[!t]
+\centering
+\caption{Requisitos no funcionales}
+\label{tab:rnf}
+\footnotesize
+\begin{tabular}{p{0.9cm}p{1.6cm}p{4.5cm}}
+\toprule
+\textbf{ID} & \textbf{Atributo} & \textbf{Criterio de aceptación} \\
+\midrule
+RNF01 & Usabilidad & Diez heurísticas de Nielsen aplicadas; SUS mayor a 68 \\
+RNF02 & Accesibilidad & Contraste WCAG AA; botones de 44~px o más; compatible con lector de pantalla \\
+RNF03 & Tiempo real & Cambio visible en otro dispositivo en menos de 2~s \\
+RNF04 & Seguridad & Sin sesión @unsa.edu.pe no se lee ni se escribe \\
+RNF05 & Portabilidad & Diseño para 375~px; instalable; abre sin conexión \\
+RNF06 & Privacidad & La ubicación GPS no se guarda ni se comparte \\
+RNF07 & Costo & Funciona dentro de planes gratuitos \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Riesgos y mitigación}
+
+\begin{table}[!t]
+\centering
+\caption{Riesgos y mitigación}
+\label{tab:riesgos}
+\footnotesize
+\begin{tabular}{p{2.4cm}p{4.6cm}}
+\toprule
+\textbf{Riesgo} & \textbf{Mitigación} \\
+\midrule
+Reportes desactualizados o falsos & Se muestra la antigüedad del dato; con más de 60 min pasa a gris; se muestra la cantidad de reportes por hora \\
+Pocos reportes al inicio & Puntos y niveles como incentivo; contador automático en estacionamientos \\
+Abuso del sistema de puntos & Límites por lugar, por pregunta, por persona y por día \\
+Falta de internet en la presentación & Modo local de respaldo con datos de ejemplo; PWA con caché \\
+Coordenadas imprecisas & Lugares validados por el equipo; coordenadas editables en un solo archivo \\
+Acciones simultáneas que se pisan & Operaciones atómicas en la base de datos \\
+Calidad de la traducción al quechua & Diccionario separado, revisable por hablantes; texto en español como respaldo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==========================================
+% IX. ARTEFACTOS DE DISEÑO
+% ==========================================
+\section{Artefactos de diseño}
+
+\subsection{Arquitectura}
+
+Se adoptó una arquitectura por capas (Fig.~\ref{fig:arq}). Una regla clave es que las pantallas \textbf{nunca} acceden a los datos directamente: se suscriben a servicios mediante \texttt{useLive(servicio.subscribe)} y ejecutan operaciones como \texttt{spacesService.report(id, 'lleno')}. Los servicios modifican un almacén de estado (Zustand) y un adaptador sincroniza ese estado con Firestore en ambos sentidos: escucha cada colección con \texttt{onSnapshot} y sube solo los documentos modificados. Gracias a esta separación, la Fase~2 reemplazó los datos de ejemplo por la base real sin modificar las pantallas, y el sistema conserva un modo local de respaldo sin internet.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  caja/.style={draw, rounded corners, align=center, font=\scriptsize, minimum height=0.85cm},
+  flecha/.style={<->, >=Stealth, thick}]
+\node[caja, minimum width=8cm, fill=red!6] (ui) at (0,0) {\textbf{Pantallas} (React + Tailwind)\\Inicio · Mapa · Comunidad · Espacios · Eventos · Perfil};
+\node[caja, minimum width=8cm, fill=blue!6] (srv) at (0,-1.25) {\textbf{Servicios} (subscribe / acciones)\\espacios · contador · comunidad · eventos · ubicación};
+\node[caja, minimum width=3.8cm, fill=gray!10] (st) at (-2.1,-2.5) {\textbf{Estado} (Zustand)\\copia local de los datos};
+\node[caja, minimum width=3.8cm, fill=gray!10] (ad) at (2.1,-2.5) {\textbf{Adaptador Firebase}\\onSnapshot · escrituras por lote};
+\node[caja, minimum width=3.8cm, fill=green!8] (pwa) at (-2.1,-3.75) {\textbf{PWA} (service worker)\\publicada en Netlify};
+\node[caja, minimum width=3.8cm, fill=orange!10] (fb) at (2.1,-3.75) {\textbf{Firebase}\\Authentication · Firestore};
+\draw[flecha] (ui) -- (srv);
+\draw[flecha] (srv.south -| st.north) -- (st.north);
+\draw[flecha] (st) -- (ad);
+\draw[flecha] (ad) -- (fb);
+\end{tikzpicture}
+\caption{Arquitectura por capas de UniYa. Las pantallas solo se comunican con los servicios.}
+\label{fig:arq}
+\end{figure}
+
+\subsection{Modelo de datos}
+
+La Tabla~\ref{tab:datos} resume las colecciones de Firestore. Los puntos se suman con operaciones atómicas (\texttt{increment}) y las listas, como interesados o miembros, con \texttt{arrayUnion} y \texttt{arrayRemove}, para que dos acciones simultáneas no se pisen. Los lugares del campus son datos fijos con coordenadas, palabras clave para el buscador y la capacidad de cada estacionamiento.
+
+\begin{table}[!t]
+\centering
+\caption{Colecciones de la base de datos}
+\label{tab:datos}
+\footnotesize
+\begin{tabular}{p{1.4cm}p{5.6cm}}
+\toprule
+\textbf{Colección} & \textbf{Campos principales} \\
+\midrule
+usuarios & nombre, correo, carrera, rol, puntos \\
+reportes & lugar, estado (libre/medio/lleno), usuario, fecha \\
+preguntas & título, detalle, curso, facultad, autor, respuestas \\
+grupos & curso, tema, lugar, horario, cupos, miembros \\
+eventos & título, tipo, facultad, lugar, inicio, fin, interesados \\
+pedidos & tipo, lugar, detalle, estado, autor, ayudante \\
+proyectos & título, descripción, perfiles buscados, interesados \\
+aportes & usuario, tipo, puntos, fecha, referencia (para deshacer) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Navegación e interacción}
+
+La navegación usa una barra inferior con cinco secciones: Inicio, Mapa, Comunidad, Espacios y Eventos. El perfil se abre desde el avatar de la cabecera, donde los puntos están siempre visibles. Las principales decisiones de interacción son:
+
+\begin{itemize}
+    \item \textbf{Semáforo con texto:} verde (libre), ámbar (medio lleno), rojo (lleno) y gris (sin datos recientes). El estado siempre lleva texto, así no depende solo del color.
+    \item \textbf{Frescura del dato:} hasta 20 min el dato es confiable; entre 20 y 60 min se advierte que «podría haber cambiado»; con más de 60 min se muestra en gris.
+    \item \textbf{Orden fijo:} la lista de espacios no se reordena al reportar, para que la tarjeta no salte bajo el dedo.
+    \item \textbf{Deshacer:} las acciones frecuentes muestran un aviso con «Deshacer» en lugar de pedir confirmación; las acciones destructivas sí piden confirmación.
+    \item \textbf{Ruta:} sale de la ubicación del usuario si está en el campus; si está fuera, entra por la puerta principal.
+\end{itemize}
+
+\subsection{Diseño visual y accesibilidad}
+
+Se usa el color guinda institucional (\#8f1d42, contraste de 8,67:1 con blanco), la tipografía del sistema, esquinas redondeadas y sombras suaves. El modo accesible ofrece tres tamaños de letra, alto contraste y foco reforzado. Para lectores de pantalla (TalkBack y VoiceOver), todos los botones con ícono tienen nombre accesible, los interruptores anuncian su estado, los avisos se leen en voz alta, hay un enlace «Saltar al contenido» y, al cambiar de pantalla, el foco pasa al contenido nuevo. El idioma elegido se declara en la página para que el lector use la voz correcta.
+
+% ==========================================
+% X. PROTOTIPO FUNCIONAL
+% ==========================================
+\section{Prototipo funcional}
+
+El prototipo está programado en React 18 \cite{react} con TypeScript, Tailwind CSS, Leaflet con mapas de OpenStreetMap \cite{osm} y Firebase (Authentication y Cloud Firestore) \cite{firebase}. Se publica como PWA en Netlify (\url{https://uniya-unsa.netlify.app}). Tiene unas 7\,800 líneas de código en 14 pantallas, con 65 comentarios en el código que señalan dónde se aplica cada heurística. La Fig.~\ref{fig:capturas} muestra pantallas representativas.
+
+\begin{figure*}[!t]
+\centering
+\captura{inicio.png}\hfill
+\captura{mapa-ruta.png}\hfill
+\captura{contador.png}\hfill
+\captura{auxilio.png}
+\caption{Pantallas del prototipo a 375~px: (a) inicio con resumen del campus; (b) ficha de lugar con disponibilidad y «Cómo llegar» desde la ubicación del usuario; (c) contador de estacionamientos; (d) auxilio vehicular con estados.}
+\label{fig:capturas}
+\end{figure*}
+
+\subsection{Mapa interactivo del campus}
+Tiene 23 lugares en siete categorías: facultades, aulas, laboratorios, biblioteca, áreas comunes, estacionamientos y oficinas. Incluye filtros, un buscador por nombre, pabellón o palabras comunes, búsquedas recientes y una ficha de lugar con horario y próximos eventos. Con el botón de ubicación muestra dónde está el estudiante, y «Cómo llegar» traza la ruta con su distancia y tiempo a pie.
+
+\subsection{Disponibilidad de espacios}
+Cubre la Biblioteca FIPS, las áreas comunes y los estacionamientos Independencia, Paucarpata y Venezuela. Cualquier estudiante reporta Libre, Medio o Lleno en un toque y el cambio aparece al instante en todos los celulares. El \textbf{contador de estacionamientos} muestra, por cada puerta, los autos dentro, los espacios libres, si se está llenando o vaciando, y las entradas y salidas de la última hora. En esta versión el contador es una simulación basada en la ocupación típica de un día de clases, preparada para recibir datos de sensores reales.
+
+\subsection{Comunidad de ayuda}
+\begin{itemize}
+    \item \textbf{Preguntas y respuestas:} filtros por curso y facultad; el autor marca la respuesta que le sirvió.
+    \item \textbf{Grupos de estudio:} curso, tema, horario, lugar y cupos; se puede crear un grupo o unirse con un toque.
+    \item \textbf{Proyectos interdisciplinarios:} se publica qué perfiles se buscan y los interesados tocan «Me interesa unirme».
+    \item \textbf{Auxilio vehicular:} pedido por batería, llanta, combustible o llaves, con los estados abierto, en camino y resuelto.
+\end{itemize}
+
+\subsection{Eventos}
+Agenda de eventos, talleres, conferencias y actividades con filtros por fecha, tipo y facultad. Incluye «Me interesa» con contador en tiempo real, un recordatorio 30 minutos antes y el modo organizador para crear, editar y eliminar eventos.
+
+\subsection{Perfil y gamificación}
+Cada aporte suma puntos: reportar un espacio (+2), preguntar (+3), responder (+5), respuesta útil (+10), crear un grupo (+5), unirse a un grupo (+1), publicar un proyecto (+3) y ayudar con un vehículo (+15). Los niveles son Cachimbo, Colaborador, Mentor y Leyenda del campus. Para que los puntos no se acumulen de forma abusiva, hay límites: el mismo lugar suma una vez cada 30 minutos, solo la primera respuesta en cada pregunta suma, responder la propia pregunta no suma, ayudar a la misma persona suma una vez al día y cada tipo de aporte tiene un máximo diario. La acción se realiza igual y el aviso explica por qué no hubo puntos.
+
+\subsection{Transversal}
+El acceso es solo con cuenta @unsa.edu.pe. Además, la aplicación ofrece modo accesible, idiomas (español, quechua e inglés), instalación en el celular y funcionamiento sin conexión.
+
+% ==========================================
+% XI. EVALUACIÓN
+% ==========================================
+\section{Evaluación}
+
+\subsection{Pruebas funcionales automatizadas}
+Se automatizaron 73 verificaciones de extremo a extremo con Puppeteer, en un celular emulado de 375~px. Cubren reportes con deshacer, límites de puntos, validación de formularios, auxilio vehicular, organizador de eventos, recordatorios, ubicación (dentro, fuera y lejos del campus, y con el permiso denegado), accesibilidad, cambio de idioma, instalación y apertura sin conexión. Con dos usuarios simultáneos en los emuladores de Firebase se verificó:
+\begin{itemize}
+    \item Un reporte aparece en el otro dispositivo en 0,12 a 0,98~s (RNF03).
+    \item Dos «Me interesa» simultáneos se registran ambos.
+    \item Los puntos se acreditan entre usuarios.
+    \item Sin sesión, la base responde «permiso denegado» (RNF04).
+\end{itemize}
+Todas las verificaciones se superaron sin errores.
+
+\subsection{Evaluación heurística}
+
+\begin{table}[!t]
+\centering
+\caption{Aplicación de las heurísticas de Nielsen}
+\label{tab:heur}
+\footnotesize
+\begin{tabular}{p{2.2cm}p{4.8cm}}
+\toprule
+\textbf{Heurística} & \textbf{Aplicación en UniYa} \\
+\midrule
+1. Visibilidad del estado & Avisos de confirmación, carga, «actualizado hace X min», puntos siempre visibles \\
+2. Mundo real & «Cachimbo», «pabellón», «aula»; íconos reconocibles \\
+3. Control y libertad & «Deshacer» al reportar, unirse, marcar interés o eliminar \\
+4. Consistencia & El mismo semáforo y los mismos componentes en todos los módulos \\
+5. Prevención de errores & Validación de formularios, confirmación al borrar, un solo pedido activo por persona \\
+6. Reconocer antes que recordar & Chips de filtro, búsquedas recientes, leyenda del semáforo \\
+7. Flexibilidad & Accesos rápidos, búsqueda global, reporte en un toque \\
+8. Minimalismo & Una acción principal por pantalla \\
+9. Errores comprensibles & Mensajes con causa y solución (correo, búsqueda, permiso de GPS) \\
+10. Ayuda & Pantalla «¿Cómo funciona?» y estados vacíos explicativos \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pruebas con usuarios y SUS}
+\ifresultados
+\pendiente{[N]} estudiantes del Área de Ingenierías, entre ingresantes y regulares, realizaron cinco tareas en su propio celular:
+\else
+Para validar la usabilidad con usuarios reales se diseñó el siguiente protocolo. Estudiantes del Área de Ingenierías, entre ingresantes y regulares, realizan cinco tareas en su propio celular, sin ayuda:
+\fi
+\begin{enumerate}
+    \item[T1] Encontrar el Aula 301 y ver cómo llegar.
+    \item[T2] Reportar el estado de la Biblioteca FIPS.
+    \item[T3] Ver cuántos espacios libres tiene el estacionamiento Independencia.
+    \item[T4] Unirse a un grupo de estudio.
+    \item[T5] Marcar «Me interesa» en un evento.
+\end{enumerate}
+\ifresultados
+En cada tarea se registraron el éxito, el tiempo y los errores, y al final cada participante respondió el cuestionario SUS \cite{brooke} (Tabla~\ref{tab:sus}).
+
+\begin{table}[!t]
+\centering
+\caption{Resultados de las pruebas con usuarios}
+\label{tab:sus}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+\textbf{Tarea} & \textbf{Éxito (\%)} & \textbf{Tiempo medio (s)} & \textbf{Errores} \\
+\midrule
+T1 & \pendiente{[ ]} & \pendiente{[ ]} & \pendiente{[ ]} \\
+T2 & \pendiente{[ ]} & \pendiente{[ ]} & \pendiente{[ ]} \\
+T3 & \pendiente{[ ]} & \pendiente{[ ]} & \pendiente{[ ]} \\
+T4 & \pendiente{[ ]} & \pendiente{[ ]} & \pendiente{[ ]} \\
+T5 & \pendiente{[ ]} & \pendiente{[ ]} & \pendiente{[ ]} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Puntuación SUS media:} \pendiente{[ ]} / 100} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\else
+En cada tarea se registran el éxito, el tiempo y los errores; al final, cada participante responde el cuestionario SUS \cite{brooke}. Los criterios de aceptación son una tasa de éxito igual o mayor al 80\,\% por tarea y una puntuación SUS mayor a 68 (RNF01) \cite{bangor}. Los hallazgos alimentarán una nueva iteración del diseño, según el ciclo de DCU.
+\fi
+
+% ==========================================
+% XII. DISCUSIÓN
+% ==========================================
+\section{Discusión}
+
+La separación entre pantallas y servicios permitió hacer crecer el sistema por fases sin rehacer la interfaz y mantener un modo local como plan de contingencia. Mostrar la antigüedad de cada dato es la principal defensa frente a reportes desactualizados, un problema típico de la información aportada por los propios usuarios.
+
+Las limitaciones actuales son:
+\begin{enumerate}
+    \item El contador de estacionamientos es una simulación, a la espera de sensores reales.
+    \item La ruta se dibuja en tramos rectos.
+    \item Los puntos y los roles se calculan en el dispositivo; en producción deberían calcularse en el servidor.
+    \item La traducción al quechua necesita revisión de hablantes nativos y aún no cubre todas las pantallas.
+    \item Las coordenadas de los pabellones son aproximadas.
+\end{enumerate}
+
+% ==========================================
+% XIII. CONCLUSIONES
+% ==========================================
+\section{Conclusiones y trabajo futuro}
+
+UniYa integra orientación, disponibilidad de espacios, ayuda entre estudiantes y eventos en una sola aplicación funcional, instalable y en tiempo real para el Área de Ingenierías de la UNSA. El proceso de DCU en cuatro fases produjo artefactos de análisis (perfiles, requisitos priorizados y riesgos) y de diseño (arquitectura, modelo de datos, navegación e interacción), relacionados con las heurísticas de Nielsen. La accesibilidad y la interculturalidad se trataron como requisitos explícitos.
+
+Como trabajo futuro se plantea:
+\begin{itemize}
+    \item Conectar sensores en las puertas de los estacionamientos y predecir la ocupación por hora.
+    \item Trazar rutas sobre los caminos peatonales y añadir mapas por pisos.
+    \item Enviar notificaciones con la aplicación cerrada.
+    \item Completar y validar la traducción al quechua.
+    \item Calcular los puntos en el servidor.
+    \item Incorporar un asistente virtual que responda consultas en lenguaje natural.
+\end{itemize}
+
+% ==========================================
+% REFERENCIAS
+% ==========================================
+\begin{thebibliography}{00}
+
+\bibitem{iso9241}
+\textit{Ergonomics of Human-System Interaction---Part 210: Human-Centred Design for Interactive Systems}, ISO 9241-210:2019, International Organization for Standardization, 2019.
+
+\bibitem{nielsen93}
+J. Nielsen, \textit{Usability Engineering}. San Francisco, CA, USA: Morgan Kaufmann, 1993.
+
+\bibitem{nielsen94}
+J. Nielsen, ``Enhancing the explanatory power of usability heuristics,'' in \textit{Proc. SIGCHI Conf. Human Factors in Computing Systems (CHI '94)}, Boston, MA, USA, 1994, pp. 152--158.
+
+\bibitem{brooke}
+J. Brooke, ``SUS: A `quick and dirty' usability scale,'' in \textit{Usability Evaluation in Industry}, P. W. Jordan, B. Thomas, B. A. Weerdmeester, and I. L. McClelland, Eds. London, U.K.: Taylor \& Francis, 1996, pp. 189--194.
+
+\bibitem{bangor}
+A. Bangor, P. Kortum, and J. Miller, ``Determining what individual SUS scores mean: Adding an adjective rating scale,'' \textit{J. Usability Studies}, vol. 4, no. 3, pp. 114--123, 2009.
+
+\bibitem{wcag}
+W3C, ``Web Content Accessibility Guidelines (WCAG) 2.1,'' W3C Recommendation, Jun. 2018. [En línea]. Disponible: \url{https://www.w3.org/TR/WCAG21/}
+
+\bibitem{pwa}
+Google, ``Progressive Web Apps,'' web.dev. [En línea]. Disponible: \url{https://web.dev/explore/progressive-web-apps}
+
+\bibitem{react}
+Meta Platforms, ``React.'' [En línea]. Disponible: \url{https://react.dev/}
+
+\bibitem{firebase}
+Google, ``Firebase Documentation.'' [En línea]. Disponible: \url{https://firebase.google.com/docs}
+
+\bibitem{osm}
+OpenStreetMap contributors, ``OpenStreetMap.'' [En línea]. Disponible: \url{https://www.openstreetmap.org/}
+
+\end{thebibliography}
+
+\end{document}

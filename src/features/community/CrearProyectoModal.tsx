@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Modal } from '../../components/Modal';
 import { toast } from '../../components/Toast';
 import { Button, TextArea, TextField } from '../../components/ui';
-import { PUNTOS } from '../../services/base';
+import { textoPuntos } from '../profile/textoPuntos';
 import { communityService } from '../../services/communityService';
 import { proyectosService } from '../../services/proyectosService';
 
@@ -41,7 +41,7 @@ export function CrearProyectoModal({ abierto, onCerrar }: { abierto: boolean; on
     setDescripcion('');
     setBuscan([]);
     onCerrar();
-    toast({ mensaje: `Proyecto publicado. +${PUNTOS.proyecto} pts`, onDeshacer: () => void proyectosService.eliminar(proyecto.id) });
+    toast({ mensaje: `Proyecto publicado. ${textoPuntos('proyecto', proyecto.id)}`, onDeshacer: () => void proyectosService.eliminar(proyecto.id) });
   }
 
   return (
