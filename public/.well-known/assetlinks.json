@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "pe.edu.unsa.uniya",
+        "sha256_cert_fingerprints": ["8B:F7:BC:80:3F:4F:DE:AC:A4:83:B3:29:B3:7C:B3:7A:FA:F1:0D:7A:8B:7C:E1:DC:CC:67:75:45:2B:EF:C2:61"]
+      }
+    }]
